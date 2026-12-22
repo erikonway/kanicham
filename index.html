@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102522">
   <meta name="description" content="Kanicham — a visual R&D office exploring practical safety tools for small-scale fishers.">
+  <meta name="kanicham-local-ai" content="demo">
   <link rel="icon" href="data:,">
   <title>Kanicham — Field Safety Studio</title>
   <style>
@@ -73,6 +74,9 @@
     .crumb strong { color: var(--ink); font-weight: 650; }
     .top-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #82a783; box-shadow: 0 0 0 3px #e3eee1; }
+    .ai-mode { padding: 4px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--muted); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .ai-mode.live { border-color: #b7d5bc; background: #edf6ec; color: var(--green); }
+    .ai-mode.error { border-color: #efd0c9; background: #fff1ed; color: #a33b2f; }
     .mobile-brand { display: none; }
     .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
     h1 { margin: 8px 0 9px; font-size: clamp(29px, 4vw, 43px); line-height: 1.08; letter-spacing: -.045em; }
@@ -207,11 +211,14 @@
     .ask-card { padding: 16px; }
     .ask-card h3 { margin: 0 0 5px; font-size: 13px; }
     .ask-card > p { margin: 0; color: var(--muted); font-size: 10px; }
+    .model-picker { display: grid; gap: 5px; margin-top: 12px; color: var(--muted); font-size: 9px; font-weight: 650; }
+    .model-picker select { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 10px; }
+    .model-picker select:disabled { color: var(--muted); }
     .prompt-row { display: flex; gap: 6px; margin-top: 13px; }
     .prompt-row input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 11px; }
     .prompt-row button { width: 37px; border: 0; border-radius: 8px; background: var(--green); color: white; cursor: pointer; }
     .prompt-row button:hover { background: var(--green-dark); }
-    .answer { min-height: 65px; margin-top: 11px; padding: 10px; border-radius: 8px; background: #f2f5ee; color: #4a6053; font-size: 10px; }
+    .answer { min-height: 65px; margin-top: 11px; padding: 10px; border-radius: 8px; background: #f2f5ee; color: #4a6053; font-size: 10px; white-space: pre-wrap; }
     .answer:empty { display: none; }
     .prototype-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 20px; padding: 12px 14px; border: 1px solid #e9dfc9; border-radius: 10px; background: #f9f4e8; color: #796545; font-size: 10px; }
     .prototype-note strong { color: #685332; }
@@ -301,7 +308,7 @@
     <main>
       <div class="topbar">
         <div class="crumb"><span class="mobile-brand">KANICHAM /</span><strong id="breadcrumb">Office overview</strong></div>
-        <div class="top-status"><span class="status-dot"></span>Concept workspace <span aria-hidden="true">·</span> <span id="today-label"></span></div>
+        <div class="top-status"><span class="status-dot"></span>Concept workspace <span id="ai-mode" class="ai-mode">Checking AI…</span><span aria-hidden="true">·</span><span id="today-label"></span></div>
       </div>
 
       <section class="page-head">
@@ -407,6 +414,9 @@
         <aside class="ask-card">
           <h3 id="ask-title">Ask this desk</h3>
           <p id="ask-hint">Try “What should we research first?” or open a desk to ask about its work.</p>
+          <label class="model-picker" for="model-select">FreeLLMAPI model
+            <select id="model-select" disabled><option>Checking local server…</option></select>
+          </label>
           <form class="prompt-row" id="ask-form">
             <input id="question" type="text" maxlength="180" autocomplete="off" placeholder="Ask a project question…" aria-label="Ask a project question">
             <button type="submit" aria-label="Send question">↗</button>
@@ -415,7 +425,7 @@
         </aside>
       </section>
 
-      <div class="prototype-note"><span aria-hidden="true">ⓘ</span><span><strong>Early concept demo.</strong> Desk replies are illustrative examples, not live AI, verified research, engineering specifications, weather forecasts, navigation, or emergency services. This page does not save conversations or collect files.</span></div>
+      <div class="prototype-note"><span aria-hidden="true">ⓘ</span><span><strong>Early concept demo.</strong> Without the local server, desk replies are illustrative examples. Live local AI sends your prompt to FreeLLMAPI and its configured model provider; Kanicham does not save chats. AI replies are not verified research, engineering specifications, weather forecasts, navigation, or emergency services.</span></div>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -515,6 +525,12 @@
     let activeDesk = "home";
     const navItems = [...document.querySelectorAll("[data-desk]")];
     const answerBox = document.getElementById("answer");
+    const aiModeBadge = document.getElementById("ai-mode");
+    const modelSelect = document.getElementById("model-select");
+    const deskConversations = new Map();
+    let localAiState = "checking";
+    let localAiError = "";
+    let localAiBackendFound = false;
     const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
@@ -560,6 +576,72 @@
       if (window.innerWidth < 700 && desk !== "home") document.querySelector(".page-head").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function setModelPlaceholder(text) {
+      modelSelect.replaceChildren(new Option(text, ""));
+      modelSelect.disabled = true;
+    }
+
+    async function readApiError(response) {
+      try {
+        const payload = await response.json();
+        if (typeof payload.error === "string") return payload.error;
+      } catch {
+        return `Local AI returned HTTP ${response.status}.`;
+      }
+      return `Local AI returned HTTP ${response.status}.`;
+    }
+
+    async function initializeLocalAi() {
+      if (document.querySelector('meta[name="kanicham-local-ai"]')?.content !== "local") {
+        localAiState = "demo";
+        aiModeBadge.textContent = "Demo replies · static preview";
+        setModelPlaceholder("Run the local server for live AI");
+        return;
+      }
+
+      try {
+        const statusResponse = await fetch("/api/status", { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (statusResponse.status === 404) {
+          localAiState = "demo";
+          aiModeBadge.textContent = "Demo replies · static preview";
+          setModelPlaceholder("Run the local server for live AI");
+          return;
+        }
+        if (!statusResponse.ok) throw new Error(await readApiError(statusResponse));
+        localAiBackendFound = true;
+        const status = await statusResponse.json();
+        if (status.configured !== true) {
+          localAiState = "unconfigured";
+          localAiError = "Live AI needs FREELLMAPI_API_KEY. Set it in PowerShell, then restart the local Kanicham server.";
+          aiModeBadge.textContent = "Local AI · key needed";
+          aiModeBadge.classList.add("error");
+          setModelPlaceholder("Set the key in PowerShell");
+          return;
+        }
+
+        const modelsResponse = await fetch("/api/models", { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (!modelsResponse.ok) throw new Error(await readApiError(modelsResponse));
+        const payload = await modelsResponse.json();
+        if (!Array.isArray(payload.models) || payload.models.length === 0) {
+          throw new Error("FreeLLMAPI returned no models. Check its Keys page and model catalog.");
+        }
+
+        modelSelect.replaceChildren(...payload.models.map(model => new Option(model.name, model.id)));
+        modelSelect.disabled = false;
+        localAiState = "ready";
+        aiModeBadge.textContent = "Live AI · FreeLLMAPI";
+        aiModeBadge.classList.add("live");
+      } catch (error) {
+        localAiState = localAiBackendFound ? "error" : "demo";
+        localAiError = error.message || "Could not check the local AI service.";
+        aiModeBadge.textContent = localAiBackendFound ? "Local AI unavailable" : "Demo replies · server not found";
+        if (localAiBackendFound) aiModeBadge.classList.add("error");
+        setModelPlaceholder(localAiBackendFound ? "Local FreeLLMAPI unavailable" : "Run the local server for live AI");
+      }
+    }
+
+    const localAiReady = initializeLocalAi();
+
     const sampleReplies = {
       research: "A sensible first pass is to review documented local safety needs, compare existing distress and communication products, and interview fishers and rescue partners. This demo has no verified studies or source list yet, so findings need citations and local validation.",
       rnd: "Begin with a paper or clickable prototype for the display and guarded SOS interaction. Test clarity and accidental presses with users before selecting hardware. This demo cannot verify engineering, weather, location, or rescue performance.",
@@ -570,23 +652,59 @@
       boss: "The next stage is discovery: talk with a target fishing community and local rescue partners. Then verify research and connectivity assumptions, define a testable prototype, and agree on safety responsibilities before any field pilot."
     };
 
-    function answerQuestion(question) {
+    async function answerQuestion(question) {
       const cleanQuestion = question.trim();
       if (!cleanQuestion) return;
-      const key = activeDesk === "home" ? "boss" : activeDesk;
-      const reply = sampleReplies[key] || sampleReplies.boss;
-      answerBox.innerHTML = `<strong>Illustrative demo response</strong><br>${escapeHtml(reply)}<br><br><span style="color:#7b887e">Your question was not saved or sent to a service.</span>`;
+      await localAiReady;
+      const desk = activeDesk;
+      if (localAiState === "demo") {
+        const key = desk === "home" ? "boss" : desk;
+        const reply = sampleReplies[key] || sampleReplies.boss;
+        answerBox.innerHTML = `<strong>Illustrative demo response</strong><br>${escapeHtml(reply)}<br><br><span style="color:#7b887e">Your question was not saved or sent to a service.</span>`;
+        return;
+      }
+      if (localAiState !== "ready") {
+        answerBox.textContent = localAiError || "Live AI is not ready. Check the local Kanicham server.";
+        return;
+      }
+
+      const priorMessages = deskConversations.get(desk) ?? [];
+      const messages = [...priorMessages, { role: "user", content: cleanQuestion }].slice(-12);
+      answerBox.textContent = "Asking your local FreeLLMAPI…";
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ desk, model: modelSelect.value, messages })
+        });
+        if (!response.ok) throw new Error(await readApiError(response));
+        const payload = await response.json();
+        if (typeof payload.reply !== "string" || payload.reply.trim().length === 0) {
+          throw new Error("The AI service returned an empty reply.");
+        }
+        deskConversations.set(desk, [...messages, { role: "assistant", content: payload.reply }].slice(-12));
+        if (activeDesk === desk) answerBox.textContent = `Live AI · FreeLLMAPI\n\n${payload.reply}`;
+      } catch (error) {
+        if (activeDesk === desk) answerBox.textContent = `Live AI request failed: ${error.message || "Check FreeLLMAPI and try again."}`;
+      }
     }
 
     document.addEventListener("click", event => {
       const button = event.target.closest("[data-desk]");
       if (button) renderDesk(button.dataset.desk);
     });
-    document.getElementById("ask-form").addEventListener("submit", event => {
+    document.getElementById("ask-form").addEventListener("submit", async event => {
       event.preventDefault();
       const input = document.getElementById("question");
-      answerQuestion(input.value);
+      const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+      const question = input.value;
       input.value = "";
+      submitButton.disabled = true;
+      try {
+        await answerQuestion(question);
+      } finally {
+        submitButton.disabled = false;
+      }
     });
     document.getElementById("open-boss").addEventListener("click", () => renderDesk("boss"));
     let demoAlertState = "idle";
