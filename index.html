@@ -131,6 +131,47 @@
     .device-pin { width: 8px; height: 8px; margin: 18px auto 0; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
     .device-route { width: 42px; height: 24px; margin: 7px auto; border-top: 2px dashed white; border-right: 2px dashed white; transform: skew(-20deg) rotate(15deg); }
     .device-caption { position: absolute; bottom: 11px; left: 13px; color: #c2d1c5; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .signal-section { margin: 20px 0 27px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); }
+    .signal-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
+    .signal-heading h2 { margin: 0 0 3px; font-size: 16px; }
+    .signal-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+    .demo-badge { padding: 5px 8px; border: 1px solid #e8d7b6; border-radius: 99px; background: #faf3e6; color: #806541; font-size: 9px; font-weight: 750; letter-spacing: .06em; white-space: nowrap; }
+    .signal-flow { display: grid; grid-template-columns: minmax(0, .9fr) 78px minmax(0, 1.1fr); align-items: stretch; gap: 12px; }
+    .flow-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcf7; }
+    .flow-kicker { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .flow-card h3 { margin: 4px 0 10px; font-size: 13px; }
+    .flow-sea-content { display: flex; align-items: center; gap: 13px; }
+    .mini-device { width: 64px; height: 92px; flex: 0 0 64px; display: grid; place-items: center; border: 3px solid #364a40; border-radius: 13px; background: linear-gradient(160deg, #a5ce8b 0 26%, #73a58a 26% 43%, #e9d8ae 43% 46%, #5d94a0 46%); box-shadow: inset 0 0 0 4px #17221c; color: #16392e; font-size: 7px; font-weight: 800; }
+    .flow-copy { min-width: 0; }
+    .flow-copy strong { display: block; font-size: 11px; }
+    .flow-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .sos-button { margin-top: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: #a8392d; color: white; cursor: pointer; font-size: 10px; font-weight: 750; }
+    .sos-button:hover { background: #812c24; }
+    .sos-button:disabled { opacity: .6; cursor: not-allowed; }
+    .flow-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--green); text-align: center; }
+    .flow-arrow span:first-child { font-size: 26px; line-height: 1; }
+    .flow-arrow span:last-child { color: var(--muted); font-size: 8px; line-height: 1.3; }
+    .rescue-screen { padding: 10px; border: 1px solid #dfe6dc; border-radius: 9px; background: #fff; }
+    .rescue-top { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #edf0e9; }
+    .rescue-top strong { font-size: 10px; }
+    .alert-status { color: #77877b; font-size: 9px; font-weight: 700; }
+    .alert-status.incoming { color: #a33b2f; }
+    .alert-status.acknowledged { color: #9a6d25; }
+    .alert-status.handoff { color: #28644e; }
+    .rescue-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; padding-top: 8px; }
+    .fake-map { position: relative; min-height: 88px; overflow: hidden; border: 1px solid #dce5d8; border-radius: 7px; background: repeating-linear-gradient(35deg, #eaf1e5 0 13px, #f3f5ea 13px 25px); }
+    .fake-map:before { position: absolute; top: 50%; left: -10%; width: 120%; height: 24px; border: 2px solid rgba(84,143,156,.55); border-left: 0; border-right: 0; border-radius: 50%; content: ""; transform: rotate(-18deg); }
+    .fake-map:after { position: absolute; top: 43%; left: 56%; width: 10px; height: 10px; border: 3px solid white; border-radius: 50%; background: #c04c3d; box-shadow: 0 0 0 5px rgba(192,76,61,.19); content: ""; }
+    .fake-map-label { position: absolute; right: 5px; bottom: 5px; z-index: 1; padding: 2px 4px; border-radius: 3px; background: rgba(255,255,255,.83); color: #66776c; font-size: 7px; }
+    .alert-facts { display: grid; gap: 5px; align-content: start; }
+    .alert-fact { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 9px; }
+    .alert-fact strong { color: var(--ink); font-size: 9px; text-align: right; }
+    .response-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .response-actions button { padding: 6px 8px; border: 1px solid #dce5db; border-radius: 6px; background: #f7faf4; color: var(--green-dark); cursor: pointer; font-size: 9px; font-weight: 700; }
+    .response-actions button:hover:not(:disabled) { border-color: #8eaf91; }
+    .response-actions button:disabled { opacity: .5; cursor: not-allowed; }
+    .signal-footnote { margin: 10px 0 0; color: #84734f; font-size: 9px; }
+    .deploy { background: #f1f5df; }
     .snapshot { padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
     .snapshot-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; font-size: 11px; font-weight: 700; }
     .snapshot-title span { color: var(--muted); font-size: 9px; font-weight: 500; }
@@ -188,8 +229,8 @@
       .shell { display: block; padding-bottom: 70px; }
       .sidebar { position: fixed; z-index: 4; inset: auto 0 0; width: 100%; height: auto; padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-top: 1px solid rgba(255,255,255,.1); }
       .brand, .nav-label, .sidebar-bottom { display: none; }
-      .desk-nav { grid-template-columns: repeat(5,1fr); gap: 2px; }
-      .nav-item { min-height: 52px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 2px; border-radius: 8px; font-size: 9px; }
+      .desk-nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+      .nav-item { min-width: 76px; min-height: 52px; flex: 0 0 76px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 2px; border-radius: 8px; font-size: 9px; }
       .nav-icon { font-size: 16px; }
       .nav-item small { display: none; }
       main { padding: 19px 15px 30px; }
@@ -200,6 +241,10 @@
       .head-actions { width: 100%; }
       .office-wrap { padding: 13px; }
       .office-layout { grid-template-columns: 1fr; }
+      .signal-section { padding: 13px; }
+      .signal-flow { grid-template-columns: 1fr; gap: 7px; }
+      .flow-arrow { min-height: 29px; }
+      .flow-arrow span:first-child { transform: rotate(90deg); }
       .floor { min-height: 260px; padding: 12px; }
       .desk-grid { gap: 7px; margin-top: 18px; }
       .desk-card { min-height: 78px; padding: 8px; }
@@ -242,6 +287,8 @@
         <button class="nav-item" data-desk="rnd"><span class="nav-icon">⚒</span><span>R&amp;D studio</span></button>
         <button class="nav-item" data-desk="sales"><span class="nav-icon">↗</span><span>Market &amp; sales</span></button>
         <button class="nav-item" data-desk="website"><span class="nav-icon">▣</span><span>Website &amp; demo</span></button>
+        <button class="nav-item" data-desk="response"><span class="nav-icon">⌁</span><span>Response hub</span></button>
+        <button class="nav-item" data-desk="deployment"><span class="nav-icon">⚑</span><span>Deployment &amp; support</span></button>
         <button class="nav-item" data-desk="boss"><span class="nav-icon">✳</span><span>Chief desk</span><small>5</small></button>
       </nav>
       <div class="sidebar-bottom">
@@ -278,6 +325,8 @@
               <button class="desk-card" data-desk="rnd"><span class="desk-icon">⚒</span><span><span class="desk-title">R&amp;D workshop</span><span class="desk-sub">Device · diagrams · testing</span></span></button>
               <button class="desk-card" data-desk="sales"><span class="desk-icon">↗</span><span><span class="desk-title">Market desk</span><span class="desk-sub">Reach · partners · pricing</span></span></button>
               <button class="desk-card website" data-desk="website"><span class="desk-icon">▣</span><span><span class="desk-title">Web &amp; demo lab</span><span class="desk-sub">Story · site · prototype</span></span></button>
+              <button class="desk-card" data-desk="response"><span class="desk-icon">⌁</span><span><span class="desk-title">Response hub</span><span class="desk-sub">Incoming SOS · operator · handoff</span></span></button>
+              <button class="desk-card" data-desk="deployment"><span class="desk-icon">⚑</span><span><span class="desk-title">Deployment &amp; support</span><span class="desk-sub">Setup · training · repairs</span></span></button>
               <button class="desk-card boss" data-desk="boss"><span class="desk-icon">✳</span><span><span class="desk-title">Chief's office</span><span class="desk-sub">Progress · decisions · next steps</span></span></button>
             </div>
           </div>
@@ -296,12 +345,54 @@
         </div>
       </section>
 
+      <section class="signal-section" aria-labelledby="signal-title">
+        <div class="signal-heading">
+          <div><h2 id="signal-title">From the boat to the shore office</h2><p>See how a future SOS workflow could appear on both sides.</p></div>
+          <span class="demo-badge">SIMULATION · NOT CONNECTED</span>
+        </div>
+        <div class="signal-flow">
+          <div class="flow-card">
+            <div class="flow-kicker">At sea · device concept</div>
+            <h3>Fisher's handheld</h3>
+            <div class="flow-sea-content">
+              <div class="mini-device" aria-hidden="true">KANICHAM<br>GPS · DEMO</div>
+              <div class="flow-copy"><strong>Demo vessel KC-01</strong><span>Location: fictional test area</span><span>Network: not connected</span><button class="sos-button" id="send-demo-sos" type="button">Send demo SOS</button></div>
+            </div>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><span>→</span><span>Example alert path<br>not a live signal</span></div>
+          <div class="flow-card">
+            <div class="flow-kicker">On shore · future operations view</div>
+            <h3>Search &amp; rescue office</h3>
+            <div class="rescue-screen" aria-live="polite">
+              <div class="rescue-top"><strong>Incoming alert queue</strong><span id="alert-status" class="alert-status">No live alerts</span></div>
+              <div class="rescue-body">
+                <div class="fake-map" role="img" aria-label="Illustrative map with fictional alert location"><span class="fake-map-label">FICTIONAL DEMO AREA</span></div>
+                <div class="alert-facts">
+                  <div class="alert-fact"><span>Device</span><strong id="alert-device">—</strong></div>
+                  <div class="alert-fact"><span>Received</span><strong id="alert-time">—</strong></div>
+                  <div class="alert-fact"><span>Position</span><strong id="alert-position">—</strong></div>
+                  <div class="alert-fact"><span>Battery</span><strong id="alert-battery">—</strong></div>
+                </div>
+              </div>
+              <div class="response-actions">
+                <button id="acknowledge-demo" type="button" disabled>Acknowledge demo</button>
+                <button id="handoff-demo" type="button" disabled>Simulate SAR handoff</button>
+                <button id="reset-demo" type="button" hidden>Reset demo</button>
+              </div>
+            </div>
+            <p class="signal-footnote">In a real service, an operator needs agreed procedures and working communications. This button sends nothing.</p>
+          </div>
+        </div>
+      </section>
+
       <div class="section-heading"><h2>Choose where to work</h2><span>Each desk has a different point of view</span></div>
       <section class="desk-list" aria-label="Work areas">
         <button class="mini-desk" data-desk="research"><span class="desk-icon">⌕</span><strong>Research</strong><span>Evidence and opportunities</span></button>
         <button class="mini-desk" data-desk="rnd"><span class="desk-icon">⚒</span><strong>R&amp;D</strong><span>Product concept and tests</span></button>
         <button class="mini-desk" data-desk="sales"><span class="desk-icon">↗</span><strong>Sales team</strong><span>Market and partnerships</span></button>
         <button class="mini-desk" data-desk="website"><span class="desk-icon">▣</span><strong>Website &amp; demo</strong><span>Tell the story and show it</span></button>
+        <button class="mini-desk" data-desk="response"><span class="desk-icon">⌁</span><strong>Response hub</strong><span>Simulated alert handling</span></button>
+        <button class="mini-desk" data-desk="deployment"><span class="desk-icon">⚑</span><strong>Deployment &amp; support</strong><span>Training and upkeep</span></button>
       </section>
 
       <div class="section-heading"><h2 id="workspace-title">From the Chief's office</h2><span id="workspace-label">A shared view of the work</span></div>
@@ -385,6 +476,28 @@
         points: ["Home: the safety problem, who the project is for, and current stage.", "How it could work: device concept, example warning flow, and SOS steps—clearly labeled as illustrative.", "Research & progress: dated sources, learning, decisions, open questions, and development updates.", "Get involved: feedback and pilot interest, with consent and privacy explained."],
         callout: "This page is the first visual mock-up. Its sample screens and project replies are static demo content."
       },
+      response: {
+        title: "Response hub",
+        pageTitle: "See the shore-side response.",
+        intro: "Explore a future operator's view of an alert—from a device report to acknowledgement and a locally agreed rescue handoff.",
+        eyebrow: "RESPONSE OPERATIONS",
+        workTitle: "An SOS is only useful if someone receives and acts on it.",
+        summary: "The response hub illustrates the other half of the product: a trained operator sees an alert, checks the details, acknowledges it, and follows a verified local procedure.",
+        label: "Illustrative response sequence",
+        points: ["Receive a device ID, time, last known position, and available battery/network details.", "An operator acknowledges the alert and tries the agreed check-in method.", "Follow the locally approved escalation and SAR contact procedure; record each action.", "If connectivity is unavailable, show the limitation and last-known information instead of implying delivery."],
+        callout: "Use the red “Send demo SOS” button above to animate a fictional alert. It stays in this browser and contacts no office, authority, or rescue service."
+      },
+      deployment: {
+        title: "Deployment & support",
+        pageTitle: "Plan for the life after launch.",
+        intro: "If the product is ever sold or distributed, plan how communities receive, register, learn, maintain, and get help with it.",
+        eyebrow: "DEPLOYMENT & SUPPORT",
+        workTitle: "A safety product needs a support system around it.",
+        summary: "A future rollout is more than shipping devices. It needs community partners, training, repair options, device accountability, and clear responsibility for any alert desk.",
+        label: "Future operating model",
+        points: ["Agree who supplies and maintains each device, and how battery and repair needs are handled.", "Offer onboarding in local languages; test SOS use and limitations with fishers and families.", "Define which organization monitors alerts, its hours and staffing, and how handoffs are confirmed.", "Set privacy, data retention, false-alarm, outage, and incident review procedures before any pilot."],
+        callout: "No product is for sale, no support team exists, and no response agreement is in place. These are future planning questions, not current services."
+      },
       boss: {
         title: "Chief desk",
         pageTitle: "The whole project, in one view.",
@@ -423,6 +536,8 @@
         : desk === "rnd" ? "Try “What should the first prototype test?”"
         : desk === "sales" ? "Try “How could we reach fishing communities?”"
         : desk === "website" ? "Try “What should the demo show?”"
+        : desk === "response" ? "Try “What happens after an SOS is received?”"
+        : desk === "deployment" ? "Try “What support is needed after a sale?”"
         : "Try “What should happen next?”";
       document.getElementById("question").placeholder = `Ask ${desk === "home" ? "the Chief" : info.title}…`;
       document.getElementById("work-content").innerHTML =
@@ -449,6 +564,8 @@
       rnd: "Begin with a paper or clickable prototype for the display and guarded SOS interaction. Test clarity and accidental presses with users before selecting hardware. This demo cannot verify engineering, weather, location, or rescue performance.",
       sales: "Start with conversations—not a price guess. Ask cooperatives, fishers, and safety organizations who would use, buy, maintain, and support the device. Any pilot, costs, and distribution plan need local validation.",
       website: "Show the need, concept device, example alert flow, project stage, and what is not built yet. Label illustrations as demos, publish research with sources, and offer a privacy-conscious way for communities to give feedback.",
+      response: "A future operator would need to receive and acknowledge the alert, verify available details, and follow a local escalation agreement. The demo signal is fictional and not transmitted to any office or rescue service.",
+      deployment: "Before launch, define who distributes and repairs devices, trains users, monitors alerts, handles outages and false alarms, and protects location data. No such service exists in this prototype.",
       boss: "The next stage is discovery: talk with a target fishing community and local rescue partners. Then verify research and connectivity assumptions, define a testable prototype, and agree on safety responsibilities before any field pilot."
     };
 
@@ -471,6 +588,51 @@
       input.value = "";
     });
     document.getElementById("open-boss").addEventListener("click", () => renderDesk("boss"));
+    let demoAlertState = "idle";
+    const alertStatus = document.getElementById("alert-status");
+    const acknowledgeButton = document.getElementById("acknowledge-demo");
+    const handoffButton = document.getElementById("handoff-demo");
+    const resetButton = document.getElementById("reset-demo");
+    function renderDemoAlert() {
+      const stateLabels = {
+        idle: "No live alerts",
+        incoming: "Demo alert received",
+        acknowledged: "Demo acknowledged",
+        handoff: "Demo handoff complete"
+      };
+      alertStatus.textContent = stateLabels[demoAlertState];
+      alertStatus.className = `alert-status${demoAlertState === "idle" ? "" : ` ${demoAlertState}`}`;
+      document.getElementById("alert-device").textContent = demoAlertState === "idle" ? "—" : "KC-DEMO-01";
+      document.getElementById("alert-time").textContent = demoAlertState === "idle" ? "—" : new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date());
+      document.getElementById("alert-position").textContent = demoAlertState === "idle" ? "—" : "Fictional demo area";
+      document.getElementById("alert-battery").textContent = demoAlertState === "idle" ? "—" : "Demo: 78%";
+      acknowledgeButton.disabled = demoAlertState !== "incoming";
+      handoffButton.disabled = demoAlertState !== "acknowledged";
+      resetButton.hidden = demoAlertState === "idle";
+      const sendButton = document.getElementById("send-demo-sos");
+      sendButton.disabled = demoAlertState !== "idle";
+      sendButton.textContent = demoAlertState === "idle" ? "Send demo SOS" : "Demo SOS sent";
+    }
+    document.getElementById("send-demo-sos").addEventListener("click", () => {
+      demoAlertState = "incoming";
+      renderDemoAlert();
+      renderDesk("response");
+      document.getElementById("signal-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    acknowledgeButton.addEventListener("click", () => {
+      if (demoAlertState !== "incoming") return;
+      demoAlertState = "acknowledged";
+      renderDemoAlert();
+    });
+    handoffButton.addEventListener("click", () => {
+      if (demoAlertState !== "acknowledged") return;
+      demoAlertState = "handoff";
+      renderDemoAlert();
+    });
+    resetButton.addEventListener("click", () => {
+      demoAlertState = "idle";
+      renderDemoAlert();
+    });
     document.getElementById("show-roadmap").addEventListener("click", () => {
       document.querySelector(".work-panel").scrollIntoView({ behavior: "smooth", block: "center" });
       const toast = document.getElementById("toast");
@@ -480,6 +642,7 @@
     });
     document.getElementById("today-label").textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date());
     renderDesk("home");
+    renderDemoAlert();
   </script>
 </body>
 </html>
