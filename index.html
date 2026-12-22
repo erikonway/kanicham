@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102522">
+  <meta name="description" content="Kanicham — a visual R&D office exploring practical safety tools for small-scale fishers.">
+  <link rel="icon" href="data:,">
+  <title>Kanicham — Field Safety Studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #162a26;
+      --muted: #6a7c74;
+      --paper: #f5f4ed;
+      --card: #fffefa;
+      --line: #e4e6dc;
+      --green: #1d5b47;
+      --green-dark: #143d32;
+      --mint: #e3f0e8;
+      --lime: #d3ef8b;
+      --orange: #e89a57;
+      --shadow: 0 16px 42px rgba(32, 54, 43, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #5b9c75;
+      outline-offset: 3px;
+    }
+    .shell { max-width: 1480px; min-height: 100vh; margin: auto; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 26px 18px 18px; background: var(--green-dark); color: #f5f7ef;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 28px; }
+    .brand-mark {
+      width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px;
+      background: var(--lime); color: var(--green-dark);
+    }
+    .brand-name { font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-caption { margin-top: 1px; color: #a9beb0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-label { padding: 0 11px 9px; color: #8ca497; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .desk-nav { display: grid; gap: 5px; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      border: 0; border-radius: 10px; background: transparent; color: #c3d3c8;
+      text-align: left; cursor: pointer; transition: background .16s, color .16s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.07); color: white; }
+    .nav-item[aria-current="page"] { background: #285543; color: #fff; }
+    .nav-icon { width: 20px; text-align: center; font-size: 17px; }
+    .nav-item small { margin-left: auto; color: #adc9a4; font-size: 10px; }
+    .sidebar-bottom { margin-top: auto; }
+    .workspace-label { margin: 14px 9px 7px; color: #8ca497; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .privacy-card { padding: 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; color: #c5d6ca; font-size: 12px; }
+    .privacy-card strong { display: block; margin-bottom: 4px; color: white; font-size: 12px; }
+    .privacy-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--lime); }
+
+    main { min-width: 0; padding: 30px clamp(20px, 4vw, 56px) 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+    .crumb { color: var(--muted); font-size: 13px; }
+    .crumb strong { color: var(--ink); font-weight: 650; }
+    .top-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #82a783; box-shadow: 0 0 0 3px #e3eee1; }
+    .mobile-brand { display: none; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 8px 0 9px; font-size: clamp(29px, 4vw, 43px); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { max-width: 690px; margin: 0; color: var(--muted); font-size: 15px; }
+    .page-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 27px; }
+    .head-actions { display: flex; gap: 9px; flex-shrink: 0; }
+    .button {
+      min-height: 39px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--card); cursor: pointer; font-size: 12px; font-weight: 650; transition: transform .15s, border-color .15s;
+    }
+    .button:hover { transform: translateY(-1px); border-color: #9db8a2; }
+    .button.primary { border-color: var(--green); background: var(--green); color: white; }
+    .button.primary:hover { background: var(--green-dark); }
+    .office-wrap { position: relative; margin-bottom: 25px; padding: 19px; overflow: hidden; border: 1px solid #e2e4d8; border-radius: 18px; background: #eceee4; }
+    .office-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+    .office-head h2 { margin: 0; font-size: 13px; letter-spacing: -.01em; }
+    .office-head span { color: var(--muted); font-size: 11px; }
+    .office-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .75fr); gap: 14px; }
+    .floor {
+      position: relative; min-height: 300px; padding: 16px; overflow: hidden; border: 1px solid #dfe4d8;
+      border-radius: 13px; background-color: #f8f8f0;
+      background-image: linear-gradient(rgba(107,141,111,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(107,141,111,.055) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .floor:after {
+      position: absolute; inset: 42px 10% 12px; z-index: 0; border: 1px dashed #cbd6c7; border-radius: 48% 42% 38% 46%;
+      content: ""; transform: rotate(-8deg); pointer-events: none;
+    }
+    .floor-label { position: relative; z-index: 1; color: #829287; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .desk-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+    .desk-card {
+      min-height: 91px; display: flex; flex-direction: column; justify-content: space-between; padding: 11px;
+      border: 1px solid rgba(32,73,53,.12); border-radius: 11px; background: rgba(255,254,250,.94);
+      box-shadow: 0 4px 12px rgba(40,70,44,.045); text-align: left; cursor: pointer; transition: transform .16s, border-color .16s, box-shadow .16s;
+    }
+    .desk-card:hover { transform: translateY(-2px); border-color: #93b69b; box-shadow: 0 9px 20px rgba(40,70,44,.11); }
+    .desk-card.selected { border-color: var(--green); box-shadow: 0 0 0 2px rgba(29,91,71,.1); }
+    .desk-card.boss { background: #f1f5df; }
+    .desk-card.website { grid-column: 2; }
+    .desk-icon { font-size: 18px; }
+    .desk-title { display: block; font-size: 11px; font-weight: 720; }
+    .desk-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; line-height: 1.3; }
+    .office-side { display: flex; flex-direction: column; gap: 12px; }
+    .concept-device {
+      position: relative; flex: 1; min-height: 175px; display: grid; place-items: center; overflow: hidden;
+      border-radius: 13px; background: #19372e;
+    }
+    .concept-device:before, .concept-device:after { position: absolute; width: 190px; height: 190px; border: 1px solid rgba(205,239,183,.12); border-radius: 50%; content: ""; }
+    .concept-device:after { width: 130px; height: 130px; }
+    .device {
+      position: relative; z-index: 1; width: 95px; height: 150px; padding: 6px; border: 3px solid #34463e; border-radius: 17px;
+      background: #111a16; box-shadow: 0 12px 30px rgba(0,0,0,.32); transform: rotate(-8deg);
+    }
+    .device-screen { height: 100%; overflow: hidden; border-radius: 10px; background: linear-gradient(160deg, #a5ce8b 0 24%, #73a58a 24% 43%, #e9d8ae 43% 46%, #5d94a0 46% 100%); }
+    .device-top { display: flex; justify-content: space-between; padding: 8px 6px; color: #15362d; font-size: 7px; font-weight: 800; }
+    .device-pin { width: 8px; height: 8px; margin: 18px auto 0; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
+    .device-route { width: 42px; height: 24px; margin: 7px auto; border-top: 2px dashed white; border-right: 2px dashed white; transform: skew(-20deg) rotate(15deg); }
+    .device-caption { position: absolute; bottom: 11px; left: 13px; color: #c2d1c5; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .snapshot { padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .snapshot-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; font-size: 11px; font-weight: 700; }
+    .snapshot-title span { color: var(--muted); font-size: 9px; font-weight: 500; }
+    .snapshot-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0; color: var(--muted); font-size: 10px; }
+    .snapshot-row strong { color: var(--ink); font-size: 10px; font-weight: 650; }
+    .snapshot-row .tag { padding: 2px 6px; border-radius: 99px; background: #f7eadb; color: #995e2e; font-size: 9px; }
+    .desk-list { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin: 15px 0 27px; }
+    .mini-desk {
+      min-height: 101px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      text-align: left; cursor: pointer; transition: transform .16s, border-color .16s;
+    }
+    .mini-desk:hover { transform: translateY(-2px); border-color: #95b79c; }
+    .mini-desk .desk-icon { display: block; margin-bottom: 8px; }
+    .mini-desk strong { display: block; font-size: 11px; }
+    .mini-desk span:last-child { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .work-panel { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 15px; }
+    .work-card, .ask-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .work-card { min-height: 240px; padding: 20px; }
+    .work-card h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.025em; }
+    .work-card > p { max-width: 720px; margin: 0; color: var(--muted); font-size: 12px; }
+    .work-content { margin-top: 18px; }
+    .work-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .work-list li { display: flex; align-items: start; gap: 9px; color: #40564c; font-size: 12px; }
+    .list-mark { flex: 0 0 17px; height: 17px; display: grid; place-items: center; border-radius: 6px; background: var(--mint); color: var(--green); font-size: 10px; font-weight: 800; }
+    .callout { margin-top: 16px; padding: 11px 12px; border-left: 3px solid #b5c77e; border-radius: 0 8px 8px 0; background: #f4f5e8; color: #57654b; font-size: 11px; }
+    .roadmap { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 15px; }
+    .roadmap-step { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: #41584d; background: #fbfbf6; font-size: 10px; }
+    .roadmap-arrow { color: #99a89b; font-size: 12px; }
+    .ask-card { padding: 16px; }
+    .ask-card h3 { margin: 0 0 5px; font-size: 13px; }
+    .ask-card > p { margin: 0; color: var(--muted); font-size: 10px; }
+    .prompt-row { display: flex; gap: 6px; margin-top: 13px; }
+    .prompt-row input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 11px; }
+    .prompt-row button { width: 37px; border: 0; border-radius: 8px; background: var(--green); color: white; cursor: pointer; }
+    .prompt-row button:hover { background: var(--green-dark); }
+    .answer { min-height: 65px; margin-top: 11px; padding: 10px; border-radius: 8px; background: #f2f5ee; color: #4a6053; font-size: 10px; }
+    .answer:empty { display: none; }
+    .prototype-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 20px; padding: 12px 14px; border: 1px solid #e9dfc9; border-radius: 10px; background: #f9f4e8; color: #796545; font-size: 10px; }
+    .prototype-note strong { color: #685332; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 5; max-width: 320px; padding: 12px 16px; border-radius: 10px; background: #183c30; color: white; box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 205px minmax(0,1fr); }
+      .sidebar { padding-inline: 13px; }
+      main { padding-inline: 24px; }
+      .office-layout { grid-template-columns: minmax(0,1.1fr) minmax(220px,.8fr); }
+      .desk-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .work-panel { grid-template-columns: minmax(0,1fr) 255px; }
+    }
+    @media (max-width: 700px) {
+      .shell { display: block; padding-bottom: 70px; }
+      .sidebar { position: fixed; z-index: 4; inset: auto 0 0; width: 100%; height: auto; padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-top: 1px solid rgba(255,255,255,.1); }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .desk-nav { grid-template-columns: repeat(5,1fr); gap: 2px; }
+      .nav-item { min-height: 52px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 2px; border-radius: 8px; font-size: 9px; }
+      .nav-icon { font-size: 16px; }
+      .nav-item small { display: none; }
+      main { padding: 19px 15px 30px; }
+      .topbar { margin-bottom: 22px; }
+      .mobile-brand { display: inline; margin-right: 7px; color: var(--green); font-weight: 750; }
+      .top-status { font-size: 10px; }
+      .page-head { align-items: start; flex-direction: column; margin-bottom: 20px; }
+      .head-actions { width: 100%; }
+      .office-wrap { padding: 13px; }
+      .office-layout { grid-template-columns: 1fr; }
+      .floor { min-height: 260px; padding: 12px; }
+      .desk-grid { gap: 7px; margin-top: 18px; }
+      .desk-card { min-height: 78px; padding: 8px; }
+      .desk-title { font-size: 10px; }
+      .desk-sub { font-size: 8px; }
+      .office-side { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1fr); }
+      .concept-device { min-height: 160px; }
+      .snapshot { padding: 11px; }
+      .desk-list { gap: 8px; margin-bottom: 22px; }
+      .mini-desk { min-height: 91px; padding: 10px; }
+      .work-panel { grid-template-columns: 1fr; }
+      .work-card { padding: 16px; }
+    }
+    @media (max-width: 390px) {
+      .desk-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .desk-card.website { grid-column: auto; }
+      .office-side { grid-template-columns: 1fr; }
+      .concept-device { min-height: 130px; }
+      .device { transform: scale(.82) rotate(-8deg); }
+      .head-actions .button { flex: 1; padding-inline: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Kanicham desks">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M3 15.5c2.4 0 2.4-1.6 4.8-1.6s2.4 1.6 4.8 1.6 2.4-1.6 4.8-1.6 2.4 1.6 4.8 1.6M4 19c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2M12 3v7m-3-3 3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="brand-name">kanicham</div><div class="brand-caption">Field safety studio</div></div>
+      </div>
+      <div class="nav-label">Your office</div>
+      <nav class="desk-nav">
+        <button class="nav-item" data-desk="home" aria-current="page"><span class="nav-icon">⌂</span><span>Office overview</span></button>
+        <button class="nav-item" data-desk="research"><span class="nav-icon">⌕</span><span>Research</span></button>
+        <button class="nav-item" data-desk="rnd"><span class="nav-icon">⚒</span><span>R&amp;D studio</span></button>
+        <button class="nav-item" data-desk="sales"><span class="nav-icon">↗</span><span>Market &amp; sales</span></button>
+        <button class="nav-item" data-desk="website"><span class="nav-icon">▣</span><span>Website &amp; demo</span></button>
+        <button class="nav-item" data-desk="boss"><span class="nav-icon">✳</span><span>Chief desk</span><small>5</small></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-label">Workspace</div>
+        <div class="privacy-card"><strong><span class="privacy-dot"></span>Private concept space</strong>Prototype only · no files or chats are saved</div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="crumb"><span class="mobile-brand">KANICHAM /</span><strong id="breadcrumb">Office overview</strong></div>
+        <div class="top-status"><span class="status-dot"></span>Concept workspace <span aria-hidden="true">·</span> <span id="today-label"></span></div>
+      </div>
+
+      <section class="page-head">
+        <div>
+          <div class="eyebrow">A safer day on the water starts here</div>
+          <h1 id="page-title">Welcome to the studio.</h1>
+          <p class="intro" id="page-intro">A small virtual office for shaping a tough, affordable safety companion for everyday fishers. Choose a desk to explore the work.</p>
+        </div>
+        <div class="head-actions">
+          <button class="button" id="show-roadmap">View project stages</button>
+          <button class="button primary" id="open-boss">Ask the Chief</button>
+        </div>
+      </section>
+
+      <section class="office-wrap" aria-label="Visual office overview">
+        <div class="office-head"><h2>Kanicham workshop</h2><span>Choose a desk to enter that team's workspace</span></div>
+        <div class="office-layout">
+          <div class="floor">
+            <div class="floor-label">Studio floor plan · concept stage</div>
+            <div class="desk-grid">
+              <button class="desk-card" data-desk="research"><span class="desk-icon">⌕</span><span><span class="desk-title">Research room</span><span class="desk-sub">Studies · products · gaps</span></span></button>
+              <button class="desk-card" data-desk="rnd"><span class="desk-icon">⚒</span><span><span class="desk-title">R&amp;D workshop</span><span class="desk-sub">Device · diagrams · testing</span></span></button>
+              <button class="desk-card" data-desk="sales"><span class="desk-icon">↗</span><span><span class="desk-title">Market desk</span><span class="desk-sub">Reach · partners · pricing</span></span></button>
+              <button class="desk-card website" data-desk="website"><span class="desk-icon">▣</span><span><span class="desk-title">Web &amp; demo lab</span><span class="desk-sub">Story · site · prototype</span></span></button>
+              <button class="desk-card boss" data-desk="boss"><span class="desk-icon">✳</span><span><span class="desk-title">Chief's office</span><span class="desk-sub">Progress · decisions · next steps</span></span></button>
+            </div>
+          </div>
+          <div class="office-side">
+            <div class="concept-device" role="img" aria-label="Illustration of a rugged handheld fisher safety device">
+              <div class="device"><div class="device-screen"><div class="device-top"><span>KANICHAM</span><span>●</span></div><div class="device-pin"></div><div class="device-route"></div></div></div>
+              <div class="device-caption">Handheld concept · not a real navigation device</div>
+            </div>
+            <div class="snapshot">
+              <div class="snapshot-title">Project snapshot <span>Initial concept</span></div>
+              <div class="snapshot-row"><span>Who it serves</span><strong>Small-scale fishers</strong></div>
+              <div class="snapshot-row"><span>Primary need</span><strong>Practical safety</strong></div>
+              <div class="snapshot-row"><span>Connectivity</span><span class="tag">To be researched</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-heading"><h2>Choose where to work</h2><span>Each desk has a different point of view</span></div>
+      <section class="desk-list" aria-label="Work areas">
+        <button class="mini-desk" data-desk="research"><span class="desk-icon">⌕</span><strong>Research</strong><span>Evidence and opportunities</span></button>
+        <button class="mini-desk" data-desk="rnd"><span class="desk-icon">⚒</span><strong>R&amp;D</strong><span>Product concept and tests</span></button>
+        <button class="mini-desk" data-desk="sales"><span class="desk-icon">↗</span><strong>Sales team</strong><span>Market and partnerships</span></button>
+        <button class="mini-desk" data-desk="website"><span class="desk-icon">▣</span><strong>Website &amp; demo</strong><span>Tell the story and show it</span></button>
+      </section>
+
+      <div class="section-heading"><h2 id="workspace-title">From the Chief's office</h2><span id="workspace-label">A shared view of the work</span></div>
+      <section class="work-panel">
+        <article class="work-card" aria-live="polite">
+          <div class="eyebrow" id="desk-eyebrow">PROJECT OVERVIEW</div>
+          <h3 id="work-title">A useful idea, built with the people who need it.</h3>
+          <p id="work-summary">Kanicham is exploring a rugged, easy-to-use safety companion for small-scale fishers—designed around real needs, real constraints, and local input.</p>
+          <div class="work-content" id="work-content"></div>
+        </article>
+        <aside class="ask-card">
+          <h3 id="ask-title">Ask this desk</h3>
+          <p id="ask-hint">Try “What should we research first?” or open a desk to ask about its work.</p>
+          <form class="prompt-row" id="ask-form">
+            <input id="question" type="text" maxlength="180" autocomplete="off" placeholder="Ask a project question…" aria-label="Ask a project question">
+            <button type="submit" aria-label="Send question">↗</button>
+          </form>
+          <div class="answer" id="answer" aria-live="polite"></div>
+        </aside>
+      </section>
+
+      <div class="prototype-note"><span aria-hidden="true">ⓘ</span><span><strong>Early concept demo.</strong> Desk replies are illustrative examples, not live AI, verified research, engineering specifications, weather forecasts, navigation, or emergency services. This page does not save conversations or collect files.</span></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const deskContent = {
+      home: {
+        title: "Office overview",
+        pageTitle: "Welcome to the studio.",
+        intro: "A small virtual office for shaping a tough, affordable safety companion for everyday fishers. Choose a desk to explore the work.",
+        eyebrow: "PROJECT OVERVIEW",
+        workTitle: "A useful idea, built with the people who need it.",
+        summary: "Kanicham is exploring a rugged, easy-to-use safety companion for small-scale fishers—designed around real needs, real constraints, and local input.",
+        label: "A shared view of the work",
+        points: ["Start by listening to fishing communities and local rescue organizations.", "Research existing safety products, connectivity, repairability, and affordability.", "Turn findings into a testable concept before making hardware or safety claims."],
+        callout: "This prototype is a planning workspace. No product, live forecast, or rescue link exists yet."
+      },
+      research: {
+        title: "Research",
+        pageTitle: "Start with evidence.",
+        intro: "Explore what is known, what already exists, and what needs to be learned from fishers and local experts.",
+        eyebrow: "RESEARCH ROOM",
+        workTitle: "Find the gap before designing the answer.",
+        summary: "A useful research pass should compare existing products and studies, then test whether those solutions work for small-scale fishers in the intended region.",
+        label: "Research priorities",
+        points: ["Review documented fishing-safety needs, accident patterns, and local response practices.", "Compare established marine distress devices, life-saving equipment, rugged phones, and community alert systems.", "Investigate coverage gaps, satellite or radio options, device cost, charging, and repair access.", "Interview fishers, families, cooperatives, and rescue services; validate findings in local languages."],
+        callout: "No studies or product claims have been verified or linked yet. A production research desk should cite sources, dates, locations, and limitations."
+      },
+      rnd: {
+        title: "R&D studio",
+        pageTitle: "Make the concept testable.",
+        intro: "Shape the handheld device, mounting idea, screen modes, and emergency flow as hypotheses to test—not finished specifications.",
+        eyebrow: "R&D WORKSHOP",
+        workTitle: "From rough idea to field-tested prototype.",
+        summary: "The current visual is a concept sketch: a tough handheld display, quick-release mount, simple risk information, and a guarded physical SOS button.",
+        label: "Concept workbench",
+        points: ["Explore a mounted status view and a simple handheld view that stays usable in sun, spray, and with wet hands.", "Prototype a guarded, tactile SOS control and test accidental presses and one-handed use.", "Map the alert path: trigger → location and time → available network → receiving office → confirmed response.", "Test drop, water, salt, battery, charging, accessibility, and repairability with qualified partners."],
+        callout: "The illustration is not a build-ready diagram. Waterproofing, radio performance, location accuracy, and distress signaling need qualified engineering and field validation."
+      },
+      sales: {
+        title: "Market & sales",
+        pageTitle: "Build trust before a market plan.",
+        intro: "Think about affordability, local ownership, distribution, and partnerships with the communities the product is meant to serve.",
+        eyebrow: "MARKET DESK",
+        workTitle: "A sustainable path starts with local partners.",
+        summary: "The customer, buyer, and person who benefits may be different. Validate that distinction with cooperatives and fishing communities before setting a price.",
+        label: "Questions for the market team",
+        points: ["Who should be involved in purchase decisions: individual fishers, cooperatives, NGOs, or public agencies?", "What price, maintenance plan, warranty, and replacement model is realistic locally?", "Could a pilot be supported by a cooperative, community program, or safety organization?", "How will training, language support, repairs, and feedback continue after launch?"],
+        callout: "No market size, pricing, sales channel, or partner relationship has been validated. Avoid making safety or rescue guarantees in any sales material."
+      },
+      website: {
+        title: "Website & demo",
+        pageTitle: "Show the idea, honestly.",
+        intro: "Plan a simple website that explains the problem, shows the evolving concept, and makes it easy for communities to give feedback.",
+        eyebrow: "WEB & DEMO LAB",
+        workTitle: "A demo should make the concept easy to understand.",
+        summary: "Use a visual product walkthrough to explain what the proposed device could do, while marking concept features and unbuilt services clearly.",
+        label: "Website outline",
+        points: ["Home: the safety problem, who the project is for, and current stage.", "How it could work: device concept, example warning flow, and SOS steps—clearly labeled as illustrative.", "Research & progress: dated sources, learning, decisions, open questions, and development updates.", "Get involved: feedback and pilot interest, with consent and privacy explained."],
+        callout: "This page is the first visual mock-up. Its sample screens and project replies are static demo content."
+      },
+      boss: {
+        title: "Chief desk",
+        pageTitle: "The whole project, in one view.",
+        intro: "The Chief desk connects research, product development, market thinking, and the public demo into a staged plan.",
+        eyebrow: "CHIEF'S OFFICE",
+        workTitle: "Move forward in stages—and make uncertainty visible.",
+        summary: "The safest next move is discovery with local fishers and rescue partners, followed by source-backed research and a low-risk prototype. Do not treat a concept sketch as a dependable safety system.",
+        label: "Suggested project sequence",
+        points: ["1 · Listen: choose a pilot community and learn its safety, language, connectivity, and affordability needs.", "2 · Verify: document sources, compare existing options, and ask local safety/rescue experts to review assumptions.", "3 · Prototype: test usability and the alert workflow without claiming operational rescue capability.", "4 · Pilot carefully: agree on responsibilities, maintenance, connectivity fallback, privacy, and evaluation measures."],
+        callout: "Key risks to resolve: no network at sea, false or missed alerts, unclear rescue responsibility, cost, battery failure, and unverified weather or route data."
+      }
+    };
+
+    let activeDesk = "home";
+    const navItems = [...document.querySelectorAll("[data-desk]")];
+    const answerBox = document.getElementById("answer");
+    const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function renderDesk(desk) {
+      const info = deskContent[desk];
+      if (!info) return;
+      activeDesk = desk;
+      document.getElementById("breadcrumb").textContent = info.title;
+      document.getElementById("page-title").textContent = info.pageTitle;
+      document.getElementById("page-intro").textContent = info.intro;
+      document.getElementById("desk-eyebrow").textContent = info.eyebrow;
+      document.getElementById("work-title").textContent = info.workTitle;
+      document.getElementById("work-summary").textContent = info.summary;
+      document.getElementById("workspace-title").textContent = desk === "home" ? "From the Chief's office" : `Inside ${info.title}`;
+      document.getElementById("workspace-label").textContent = info.label;
+      document.getElementById("ask-title").textContent = desk === "home" ? "Ask the Chief" : `Ask ${info.title}`;
+      document.getElementById("ask-hint").textContent = desk === "research"
+        ? "Try “What research should we do first?”"
+        : desk === "rnd" ? "Try “What should the first prototype test?”"
+        : desk === "sales" ? "Try “How could we reach fishing communities?”"
+        : desk === "website" ? "Try “What should the demo show?”"
+        : "Try “What should happen next?”";
+      document.getElementById("question").placeholder = `Ask ${desk === "home" ? "the Chief" : info.title}…`;
+      document.getElementById("work-content").innerHTML =
+        `<ul class="work-list">${info.points.map(point => `<li><span class="list-mark">✓</span><span>${escapeHtml(point)}</span></li>`).join("")}</ul>` +
+        `<div class="callout">${escapeHtml(info.callout)}</div>` +
+        `<div class="roadmap" aria-label="Project stages"><span class="roadmap-step">Listen</span><span class="roadmap-arrow">→</span><span class="roadmap-step">Research</span><span class="roadmap-arrow">→</span><span class="roadmap-step">Prototype</span><span class="roadmap-arrow">→</span><span class="roadmap-step">Field-test</span></div>`;
+      navItems.forEach(button => {
+        if (button.classList.contains("nav-item")) {
+          if (button.dataset.desk === desk) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        }
+        if (button.classList.contains("desk-card")) {
+          button.classList.toggle("selected", button.dataset.desk === desk);
+          if (button.dataset.desk === desk) button.setAttribute("aria-pressed", "true");
+          else button.setAttribute("aria-pressed", "false");
+        }
+      });
+      answerBox.textContent = "";
+      if (window.innerWidth < 700 && desk !== "home") document.querySelector(".page-head").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const sampleReplies = {
+      research: "A sensible first pass is to review documented local safety needs, compare existing distress and communication products, and interview fishers and rescue partners. This demo has no verified studies or source list yet, so findings need citations and local validation.",
+      rnd: "Begin with a paper or clickable prototype for the display and guarded SOS interaction. Test clarity and accidental presses with users before selecting hardware. This demo cannot verify engineering, weather, location, or rescue performance.",
+      sales: "Start with conversations—not a price guess. Ask cooperatives, fishers, and safety organizations who would use, buy, maintain, and support the device. Any pilot, costs, and distribution plan need local validation.",
+      website: "Show the need, concept device, example alert flow, project stage, and what is not built yet. Label illustrations as demos, publish research with sources, and offer a privacy-conscious way for communities to give feedback.",
+      boss: "The next stage is discovery: talk with a target fishing community and local rescue partners. Then verify research and connectivity assumptions, define a testable prototype, and agree on safety responsibilities before any field pilot."
+    };
+
+    function answerQuestion(question) {
+      const cleanQuestion = question.trim();
+      if (!cleanQuestion) return;
+      const key = activeDesk === "home" ? "boss" : activeDesk;
+      const reply = sampleReplies[key] || sampleReplies.boss;
+      answerBox.innerHTML = `<strong>Illustrative demo response</strong><br>${escapeHtml(reply)}<br><br><span style="color:#7b887e">Your question was not saved or sent to a service.</span>`;
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-desk]");
+      if (button) renderDesk(button.dataset.desk);
+    });
+    document.getElementById("ask-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const input = document.getElementById("question");
+      answerQuestion(input.value);
+      input.value = "";
+    });
+    document.getElementById("open-boss").addEventListener("click", () => renderDesk("boss"));
+    document.getElementById("show-roadmap").addEventListener("click", () => {
+      document.querySelector(".work-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+      const toast = document.getElementById("toast");
+      toast.textContent = "Suggested stages: listen → research → prototype → field-test.";
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2800);
+    });
+    document.getElementById("today-label").textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date());
+    renderDesk("home");
+  </script>
+</body>
+</html>
