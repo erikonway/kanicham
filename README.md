@@ -1,6 +1,6 @@
 # Kanicham
 
-Kanicham is an early, visual concept prototype for a practical safety companion and rugged device for small-scale fishers. The interface is organized as a small digital office: Research, R&D, Sales, Website & Demo, Response Hub, Deployment & Support, and a Chief desk that brings the work together.
+Kanicham is an early, visual concept prototype for a practical safety companion and rugged device for small-scale fishers. Its clickable isometric office map brings together Research, R&D, Sales, Website & Demo, Response Hub, Deployment & Support, and a Chief desk.
 
 ## Run the demo
 
