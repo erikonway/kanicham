@@ -161,7 +161,8 @@
     .rescue-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; padding-top: 8px; }
     .fake-map { position: relative; min-height: 88px; overflow: hidden; border: 1px solid #dce5d8; border-radius: 7px; background: repeating-linear-gradient(35deg, #eaf1e5 0 13px, #f3f5ea 13px 25px); }
     .fake-map:before { position: absolute; top: 50%; left: -10%; width: 120%; height: 24px; border: 2px solid rgba(84,143,156,.55); border-left: 0; border-right: 0; border-radius: 50%; content: ""; transform: rotate(-18deg); }
-    .fake-map:after { position: absolute; top: 43%; left: 56%; width: 10px; height: 10px; border: 3px solid white; border-radius: 50%; background: #c04c3d; box-shadow: 0 0 0 5px rgba(192,76,61,.19); content: ""; }
+    .fake-map:after { position: absolute; top: 43%; left: 56%; width: 10px; height: 10px; border: 3px solid white; border-radius: 50%; background: #c04c3d; box-shadow: 0 0 0 5px rgba(192,76,61,.19); content: ""; opacity: 0; }
+    .fake-map.has-alert:after { opacity: 1; }
     .fake-map-label { position: absolute; right: 5px; bottom: 5px; z-index: 1; padding: 2px 4px; border-radius: 3px; background: rgba(255,255,255,.83); color: #66776c; font-size: 7px; }
     .alert-facts { display: grid; gap: 5px; align-content: start; }
     .alert-fact { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 9px; }
@@ -366,11 +367,11 @@
             <div class="rescue-screen" aria-live="polite">
               <div class="rescue-top"><strong>Incoming alert queue</strong><span id="alert-status" class="alert-status">No live alerts</span></div>
               <div class="rescue-body">
-                <div class="fake-map" role="img" aria-label="Illustrative map with fictional alert location"><span class="fake-map-label">FICTIONAL DEMO AREA</span></div>
+                <div class="fake-map" id="alert-map" role="img" aria-label="Illustrative map; no GPS data"><span class="fake-map-label" id="map-label">MAP · DEMO ONLY</span></div>
                 <div class="alert-facts">
                   <div class="alert-fact"><span>Device</span><strong id="alert-device">—</strong></div>
                   <div class="alert-fact"><span>Received</span><strong id="alert-time">—</strong></div>
-                  <div class="alert-fact"><span>Position</span><strong id="alert-position">—</strong></div>
+                  <div class="alert-fact"><span>GPS coordinates</span><strong id="alert-position">No GPS feed</strong></div>
                   <div class="alert-fact"><span>Battery</span><strong id="alert-battery">—</strong></div>
                 </div>
               </div>
@@ -604,8 +605,10 @@
       alertStatus.className = `alert-status${demoAlertState === "idle" ? "" : ` ${demoAlertState}`}`;
       document.getElementById("alert-device").textContent = demoAlertState === "idle" ? "—" : "KC-DEMO-01";
       document.getElementById("alert-time").textContent = demoAlertState === "idle" ? "—" : new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date());
-      document.getElementById("alert-position").textContent = demoAlertState === "idle" ? "—" : "Fictional demo area";
+      document.getElementById("alert-position").textContent = demoAlertState === "idle" ? "No GPS feed" : "Demo only — no GPS fix";
       document.getElementById("alert-battery").textContent = demoAlertState === "idle" ? "—" : "Demo: 78%";
+      document.getElementById("alert-map").classList.toggle("has-alert", demoAlertState !== "idle");
+      document.getElementById("map-label").textContent = demoAlertState === "idle" ? "MAP · DEMO ONLY" : "SIMULATED MARKER";
       acknowledgeButton.disabled = demoAlertState !== "incoming";
       handoffButton.disabled = demoAlertState !== "acknowledged";
       resetButton.hidden = demoAlertState === "idle";
