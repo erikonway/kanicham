@@ -1,15 +1,23 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const port = Number(process.env.KANICHAM_PORT ?? 3002);
+const production = process.env.NODE_ENV === "production";
+const host = process.env.HOST ?? "127.0.0.1";
+const port = Number(process.env.PORT ?? process.env.KANICHAM_PORT ?? 3002);
 const apiKey = process.env.FREELLMAPI_API_KEY?.trim();
+const accessCode = process.env.KANICHAM_ACCESS_CODE?.trim();
 const apiBaseUrl = new URL(process.env.FREELLMAPI_BASE_URL ?? "http://127.0.0.1:3001/v1");
 const maxBodyBytes = 32 * 1024;
+const sessionLifetimeMs = 12 * 60 * 60 * 1000;
+const maxChatsPerMinute = 10;
 const staticAiMarker = '<meta name="kanicham-local-ai" content="demo">';
 const localAiMarker = '<meta name="kanicham-local-ai" content="local">';
+const sessions = new Map();
+const loopbackHosts = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
 const deskInstructions = {
   home: "You are the Chief desk, coordinating Kanicham's research, product, market, response, and rollout work. Separate facts from assumptions and suggest clear next steps.",
@@ -30,18 +38,27 @@ class HttpError extends Error {
 }
 
 if (!Number.isInteger(port) || port < 1024 || port > 65535) {
-  throw new Error("KANICHAM_PORT must be a port number between 1024 and 65535.");
+  throw new Error("PORT or KANICHAM_PORT must be a port number between 1024 and 65535.");
 }
 
 if (
   !["http:", "https:"].includes(apiBaseUrl.protocol) ||
-  !["127.0.0.1", "localhost", "[::1]", "::1"].includes(apiBaseUrl.hostname) ||
+  (apiBaseUrl.protocol === "http:" && !loopbackHosts.has(apiBaseUrl.hostname)) ||
+  (production && (apiBaseUrl.protocol !== "https:" || loopbackHosts.has(apiBaseUrl.hostname))) ||
   apiBaseUrl.username ||
   apiBaseUrl.password ||
   apiBaseUrl.search ||
   apiBaseUrl.hash
 ) {
-  throw new Error("FREELLMAPI_BASE_URL must point to a local FreeLLMAPI server.");
+  throw new Error("FREELLMAPI_BASE_URL must use HTTPS online; HTTP is allowed only for a local FreeLLMAPI server.");
+}
+
+if (production && !apiKey) {
+  throw new Error("Set FREELLMAPI_API_KEY in the hosting service environment.");
+}
+
+if (production && (!accessCode || accessCode.length < 24)) {
+  throw new Error("Set KANICHAM_ACCESS_CODE to a private code at least 24 characters long.");
 }
 
 const normalizedApiBaseUrl = apiBaseUrl.toString().replace(/\/+$/, "");
@@ -63,12 +80,129 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-function isTrustedRequest(req) {
-  const host = req.headers.host;
-  const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
-  if (!allowedHosts.has(host)) return false;
+function sendHtml(res, status, html) {
+  setSecurityHeaders(res);
+  res.writeHead(status, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(html);
+}
+
+const loginPage = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Kanicham</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; background: #e8f1fa; color: #0f253e; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(100%, 390px); padding: 28px; border: 1px solid #cbd5e1; border-radius: 16px; background: white; box-shadow: 0 18px 40px #0f253e24; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0 0 20px; color: #475569; }
+    label { display: grid; gap: 7px; font-size: 14px; font-weight: 700; }
+    input, button { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+    button { margin-top: 14px; border: 0; background: #1b3d66; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message { min-height: 24px; margin: 12px 0 0; color: #a33b2f; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kanicham private workspace</h1>
+    <p>Enter the access code provided by the project owner.</p>
+    <form id="login-form">
+      <label for="access-code">Access code<input id="access-code" type="password" maxlength="256" autocomplete="current-password" required></label>
+      <button type="submit">Continue</button>
+      <p id="message" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById("login-form");
+    const input = document.getElementById("access-code");
+    const message = document.getElementById("message");
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = form.querySelector("button");
+      button.disabled = true;
+      message.textContent = "Checking access code…";
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ accessCode: input.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not sign in.");
+        window.location.replace("/");
+      } catch (error) {
+        message.textContent = error.message || "Could not sign in. Try again.";
+        input.focus();
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>`;
+
+function isSameOrigin(req) {
   const origin = req.headers.origin;
-  return !origin || origin === `http://${host}`;
+  if (!origin) return true;
+  try {
+    const originUrl = new URL(origin);
+    const forwardedProtocol = req.headers["x-forwarded-proto"]?.split(",").at(-1)?.trim();
+    const requestProtocol = forwardedProtocol || (req.socket.encrypted ? "https" : "http");
+    return originUrl.host === req.headers.host && originUrl.protocol === `${requestProtocol}:`;
+  } catch {
+    return false;
+  }
+}
+
+function getSession(req) {
+  const cookie = req.headers.cookie?.split(";").map(value => value.trim())
+    .find(value => value.startsWith("kanicham_session="));
+  const id = cookie?.slice("kanicham_session=".length);
+  const session = id && sessions.get(id);
+  if (!session) return null;
+  if (session.expiresAt <= Date.now()) {
+    sessions.delete(id);
+    return null;
+  }
+  return session;
+}
+
+function requireSession(req) {
+  const session = accessCode ? getSession(req) : { chatRequests: [] };
+  if (!session) throw new HttpError(401, "Please sign in to use Kanicham.");
+  return session;
+}
+
+function setSessionCookie(res, id) {
+  const secure = production ? "; Secure" : "";
+  res.setHeader(
+    "Set-Cookie",
+    `kanicham_session=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${sessionLifetimeMs / 1000}${secure}`
+  );
+}
+
+function clearSessionCookie(res) {
+  const secure = production ? "; Secure" : "";
+  res.setHeader("Set-Cookie", `kanicham_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
+}
+
+function verifyAccessCode(candidate) {
+  if (typeof candidate !== "string" || candidate.length > 256 || !accessCode) return false;
+  const expectedHash = createHash("sha256").update(accessCode).digest();
+  const candidateHash = createHash("sha256").update(candidate).digest();
+  return timingSafeEqual(expectedHash, candidateHash);
+}
+
+function enforceChatLimit(session) {
+  const now = Date.now();
+  session.chatRequests = session.chatRequests.filter(time => time > now - 60_000);
+  if (session.chatRequests.length >= maxChatsPerMinute) {
+    throw new HttpError(429, "Usage limit reached. Wait a minute before sending another question.");
+  }
+  session.chatRequests.push(now);
 }
 
 async function readJsonBody(req) {
@@ -101,7 +235,7 @@ async function fetchFreeLlmApi(path, options = {}, timeoutMs = 12000) {
     if (error.name === "TimeoutError" || error.name === "AbortError") {
       throw new HttpError(504, "FreeLLMAPI took too long to respond.");
     }
-    throw new HttpError(502, "Cannot reach FreeLLMAPI. Check that it is running on your laptop.");
+    throw new HttpError(502, "Cannot reach the configured FreeLLMAPI address.");
   }
 
   if (!response.ok) {
@@ -120,13 +254,43 @@ async function fetchFreeLlmApi(path, options = {}, timeoutMs = 12000) {
 
 function requireApiKey() {
   if (!apiKey) {
-    throw new HttpError(503, "Live AI is not configured. Set FREELLMAPI_API_KEY in PowerShell and restart Kanicham.");
+    throw new HttpError(503, "Live AI is not configured. Set FREELLMAPI_API_KEY in the server environment.");
   }
 }
 
 async function handleApiRequest(req, res, pathname) {
+  if (pathname === "/api/login" && req.method === "POST") {
+    if (!accessCode) throw new HttpError(404, "Private access is not enabled.");
+    const body = await readJsonBody(req);
+    if (!verifyAccessCode(body?.accessCode)) {
+      throw new HttpError(401, "That access code is not correct.");
+    }
+    for (const [sessionId, session] of sessions) {
+      if (session.expiresAt <= Date.now()) sessions.delete(sessionId);
+    }
+    const id = randomBytes(32).toString("hex");
+    sessions.set(id, { id, expiresAt: Date.now() + sessionLifetimeMs, chatRequests: [] });
+    setSessionCookie(res, id);
+    sendJson(res, 200, { authenticated: true });
+    return;
+  }
+
+  if (pathname === "/api/logout" && req.method === "POST") {
+    const session = getSession(req);
+    if (session) sessions.delete(session.id);
+    clearSessionCookie(res);
+    sendJson(res, 200, { authenticated: false });
+    return;
+  }
+
+  const session = requireSession(req);
+
   if (pathname === "/api/status" && req.method === "GET") {
-    sendJson(res, 200, { configured: Boolean(apiKey) });
+    sendJson(res, 200, {
+      configured: Boolean(apiKey),
+      authenticated: true,
+      accessRequired: Boolean(accessCode)
+    });
     return;
   }
 
@@ -149,6 +313,7 @@ async function handleApiRequest(req, res, pathname) {
 
   if (pathname === "/api/chat" && req.method === "POST") {
     requireApiKey();
+    enforceChatLimit(session);
     const body = await readJsonBody(req);
     const { desk, model, messages } = body ?? {};
     if (!Object.hasOwn(deskInstructions, desk)) {
@@ -212,13 +377,12 @@ async function handleApiRequest(req, res, pathname) {
 async function handleRequest(req, res) {
   setSecurityHeaders(res);
 
-  if (!isTrustedRequest(req)) {
-    sendJson(res, 403, { error: "Kanicham's local server only accepts requests from this computer." });
-    return;
-  }
-
-  const requestUrl = new URL(req.url, `http://${req.headers.host}`);
+  const requestUrl = new URL(req.url, "http://localhost");
   if (requestUrl.pathname.startsWith("/api/")) {
+    if (!isSameOrigin(req)) {
+      sendJson(res, 403, { error: "Cross-origin requests are not allowed." });
+      return;
+    }
     try {
       await handleApiRequest(req, res, requestUrl.pathname);
     } catch (error) {
@@ -230,12 +394,15 @@ async function handleRequest(req, res) {
   }
 
   if (req.method === "GET" && (requestUrl.pathname === "/" || requestUrl.pathname === "/index.html")) {
+    if (accessCode && !getSession(req)) {
+      sendHtml(res, 200, loginPage);
+      return;
+    }
     try {
       const template = await readFile(join(root, "index.html"), "utf8");
       const html = template.replace(staticAiMarker, localAiMarker);
       if (html === template) throw new Error("Local AI marker is missing.");
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(html);
+      sendHtml(res, 200, html);
     } catch {
       sendJson(res, 500, { error: "Could not load Kanicham's web page." });
     }
@@ -255,7 +422,7 @@ const server = createServer((req, res) => {
   void handleRequest(req, res);
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Kanicham is running at http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`Kanicham is running at http://${host}:${port}`);
   console.log(apiKey ? "Live FreeLLMAPI support is configured." : "Live AI key is not configured yet.");
 });
