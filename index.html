@@ -11,656 +11,836 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #162a26; --muted: #6a7c74; --paper: #f5f4ed; --card: #fffefa;
-      --line: #e4e6dc; --green: #1d5b47; --green-dark: #143d32; --mint: #e3f0e8;
-      --lime: #d3ef8b; --orange: #e89a57; --shadow: 0 16px 42px rgba(32, 54, 43, .08);
+      --ink: #162a26;
+      --muted: #6a7c74;
+      --paper: #f5f4ed;
+      --card: #fffefa;
+      --line: #e4e6dc;
+      --green: #1d5b47;
+      --green-dark: #143d32;
+      --mint: #e3f0e8;
+      --lime: #d3ef8b;
+      --orange: #e89a57;
+      --shadow: 0 16px 42px rgba(32, 54, 43, .08);
     }
+
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--paper); color: var(--ink); font: 15px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; }
-    .shell { max-width: 1480px; min-height: 100vh; margin: 0 auto; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
-    .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 26px 18px; background: var(--green-dark); color: #f5f7ef; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #5b9c75;
+      outline-offset: 3px;
+    }
+    .shell { max-width: 1480px; min-height: 100vh; margin: auto; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 26px 18px 18px; background: var(--green-dark); color: #f5f7ef;
+    }
     .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 28px; }
-    .brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px; background: var(--lime); color: var(--green-dark); }
-    .brand-name { font-size: 19px; font-weight: 750; }
-    .brand-caption { font-size: 11px; color: #a9beb0; text-transform: uppercase; }
+    .brand-mark {
+      width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px;
+      background: var(--lime); color: var(--green-dark);
+    }
+    .brand-name { font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-caption { margin-top: 1px; color: #a9beb0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-label { padding: 0 11px 9px; color: #8ca497; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
     .desk-nav { display: grid; gap: 5px; }
-    .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; color: #c3d3c8; text-align: left; cursor: pointer; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      border: 0; border-radius: 10px; background: transparent; color: #c3d3c8;
+      text-align: left; cursor: pointer; transition: background .16s, color .16s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.07); color: white; }
     .nav-item[aria-current="page"] { background: #285543; color: #fff; }
+    .nav-icon { width: 20px; text-align: center; font-size: 17px; }
+    .nav-item small { margin-left: auto; color: #adc9a4; font-size: 10px; }
+    .sidebar-bottom { margin-top: auto; }
+    .workspace-label { margin: 14px 9px 7px; color: #8ca497; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .privacy-card { padding: 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; color: #c5d6ca; font-size: 12px; }
+    .privacy-card strong { display: block; margin-bottom: 4px; color: white; font-size: 12px; }
+    .privacy-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--lime); }
+
     main { min-width: 0; padding: 30px clamp(20px, 4vw, 56px) 48px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+    .crumb { color: var(--muted); font-size: 13px; }
+    .crumb strong { color: var(--ink); font-weight: 650; }
+    .top-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #82a783; box-shadow: 0 0 0 3px #e3eee1; }
+    .ai-mode { padding: 4px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: var(--muted); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .ai-mode.live { border-color: #b7d5bc; background: #edf6ec; color: var(--green); }
+    .ai-mode.error { border-color: #efd0c9; background: #fff1ed; color: #a33b2f; }
+    .mobile-brand { display: none; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 8px 0 9px; font-size: clamp(29px, 4vw, 43px); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { max-width: 690px; margin: 0; color: var(--muted); font-size: 15px; }
     .page-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 27px; }
-    .button { min-height: 39px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); cursor: pointer; font-size: 12px; font-weight: 650; }
-    .button.primary { border-color: var(--green); background: var(--green); color: #fff; }
-    .signal-section, .work-card, .ask-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 18px; margin-bottom: 20px; }
-    .desk-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 15px 0 27px; }
-    .mini-desk { min-height: 101px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-align: left; cursor: pointer; }
+    .head-actions { display: flex; gap: 9px; flex-shrink: 0; }
+    .button {
+      min-height: 39px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--card); cursor: pointer; font-size: 12px; font-weight: 650; transition: transform .15s, border-color .15s;
+    }
+    .button:hover { transform: translateY(-1px); border-color: #9db8a2; }
+    .button.primary { border-color: var(--green); background: var(--green); color: white; }
+    .button.primary:hover { background: var(--green-dark); }
+    .office-wrap { position: relative; margin-bottom: 25px; padding: 19px; overflow: hidden; border: 1px solid #e2e4d8; border-radius: 18px; background: #eceee4; }
+    .office-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+    .office-head h2 { margin: 0; font-size: 13px; letter-spacing: -.01em; }
+    .office-head span { color: var(--muted); font-size: 11px; }
+    .office-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .floor { min-width: 0; overflow: hidden; border: 1px solid #dfe4d8; border-radius: 13px; background: linear-gradient(145deg, #f8f8f2, #f0f1eb); }
+    .floor-label { padding: 14px 14px 0; color: #829287; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .office-map { display: block; width: 100%; height: auto; margin: -4px 0 0; overflow: hidden; }
+    .iso-zone { cursor: pointer; transition: filter .16s ease; }
+    .iso-zone:hover, .iso-zone:focus-visible { filter: drop-shadow(0 7px 7px rgba(34,58,47,.2)); outline: none; }
+    .platform-top { fill: var(--platform-top, #d9e9d8); stroke: var(--platform-stroke, rgba(255,255,255,.92)); stroke-width: var(--platform-stroke-width, 2); }
+    .platform-left { fill: var(--platform-left, #b6cfb7); stroke: rgba(40,70,53,.12); stroke-width: 1; }
+    .platform-right { fill: var(--platform-right, #a4c1a8); stroke: rgba(40,70,53,.12); stroke-width: 1; }
+    .iso-zone .room-name { fill: #17314b; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .04em; text-anchor: middle; }
+    .iso-zone .room-sub { fill: #526b7d; font: 600 8px/1 system-ui, sans-serif; text-anchor: middle; }
+    .staff-head { fill: #e5ae82; stroke: #fff; stroke-width: 2; }
+    .staff-body { fill: #547866; }
+    .platform-shadow { fill: rgba(50,72,56,.12); }
+    .tone-rnd { --platform-top: #d3eaf1; --platform-left: #b0d1dc; --platform-right: #9bc0ce; }
+    .tone-sales { --platform-top: #f7ebd8; --platform-left: #e5d0ad; --platform-right: #d7bf98; }
+    .tone-chief { --platform-top: #dce8f5; --platform-left: #b5cbe0; --platform-right: #a0bbd5; }
+    .tone-response { --platform-top: #d7e7f2; --platform-left: #b1cddd; --platform-right: #9abbd0; }
+    .tone-deployment { --platform-top: #f5dfd1; --platform-left: #e3c0aa; --platform-right: #d5aa8f; }
+    .iso-zone.selected { --platform-stroke: #ef5b25; --platform-stroke-width: 4; }
+    .map-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; padding: 0 14px 14px; color: #718078; font-size: 9px; }
+    .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #527a66; }
+    .legend-dot.sos { background: #c04c3d; }
+    .desk-icon { font-size: 18px; }
+    .signal-section { margin: 20px 0 27px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); }
+    .signal-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
+    .signal-heading h2 { margin: 0 0 3px; font-size: 16px; }
+    .signal-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+    .demo-badge { padding: 5px 8px; border: 1px solid #e8d7b6; border-radius: 99px; background: #faf3e6; color: #806541; font-size: 9px; font-weight: 750; letter-spacing: .06em; white-space: nowrap; }
+    .signal-flow { display: grid; grid-template-columns: minmax(0, .9fr) 78px minmax(0, 1.1fr); align-items: stretch; gap: 12px; }
+    .flow-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcf7; }
+    .flow-kicker { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .flow-card h3 { margin: 4px 0 10px; font-size: 13px; }
+    .flow-sea-content { display: flex; align-items: center; gap: 13px; }
+    .mini-device { width: 64px; height: 92px; flex: 0 0 64px; display: grid; place-items: center; border: 3px solid #364a40; border-radius: 13px; background: linear-gradient(160deg, #a5ce8b 0 26%, #73a58a 26% 43%, #e9d8ae 43% 46%, #5d94a0 46%); box-shadow: inset 0 0 0 4px #17221c; color: #16392e; font-size: 7px; font-weight: 800; }
+    .flow-copy { min-width: 0; }
+    .flow-copy strong { display: block; font-size: 11px; }
+    .flow-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .sos-button { margin-top: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: #a8392d; color: white; cursor: pointer; font-size: 10px; font-weight: 750; }
+    .sos-button:hover { background: #812c24; }
+    .sos-button:disabled { opacity: .6; cursor: not-allowed; }
+    .flow-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--green); text-align: center; }
+    .flow-arrow span:first-child { font-size: 26px; line-height: 1; }
+    .flow-arrow span:last-child { color: var(--muted); font-size: 8px; line-height: 1.3; }
+    .rescue-screen { padding: 10px; border: 1px solid #dfe6dc; border-radius: 9px; background: #fff; }
+    .rescue-top { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #edf0e9; }
+    .rescue-top strong { font-size: 10px; }
+    .alert-status { color: #77877b; font-size: 9px; font-weight: 700; }
+    .alert-status.incoming { color: #a33b2f; }
+    .alert-status.acknowledged { color: #9a6d25; }
+    .alert-status.handoff { color: #28644e; }
+    .rescue-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; padding-top: 8px; }
+    .fake-map { position: relative; min-height: 88px; overflow: hidden; border: 1px solid #dce5d8; border-radius: 7px; background: repeating-linear-gradient(35deg, #eaf1e5 0 13px, #f3f5ea 13px 25px); }
+    .fake-map:before { position: absolute; top: 50%; left: -10%; width: 120%; height: 24px; border: 2px solid rgba(84,143,156,.55); border-left: 0; border-right: 0; border-radius: 50%; content: ""; transform: rotate(-18deg); }
+    .fake-map:after { position: absolute; top: 43%; left: 56%; width: 10px; height: 10px; border: 3px solid white; border-radius: 50%; background: #c04c3d; box-shadow: 0 0 0 5px rgba(192,76,61,.19); content: ""; opacity: 0; }
+    .fake-map.has-alert:after { opacity: 1; }
+    .fake-map-label { position: absolute; right: 5px; bottom: 5px; z-index: 1; padding: 2px 4px; border-radius: 3px; background: rgba(255,255,255,.83); color: #66776c; font-size: 7px; }
+    .alert-facts { display: grid; gap: 5px; align-content: start; }
+    .alert-fact { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 9px; }
+    .alert-fact strong { color: var(--ink); font-size: 9px; text-align: right; }
+    .response-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .response-actions button { padding: 6px 8px; border: 1px solid #dce5db; border-radius: 6px; background: #f7faf4; color: var(--green-dark); cursor: pointer; font-size: 9px; font-weight: 700; }
+    .response-actions button:hover:not(:disabled) { border-color: #8eaf91; }
+    .response-actions button:disabled { opacity: .5; cursor: not-allowed; }
+    .signal-footnote { margin: 10px 0 0; color: #84734f; font-size: 9px; }
+    .deploy { background: #f1f5df; }
+    .desk-list { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin: 15px 0 27px; }
+    .mini-desk {
+      min-height: 101px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      text-align: left; cursor: pointer; transition: transform .16s, border-color .16s;
+    }
+    .mini-desk:hover { transform: translateY(-2px); border-color: #95b79c; }
+    .mini-desk.selected { border-color: var(--green); box-shadow: 0 0 0 2px rgba(29,91,71,.1); }
+    .mini-desk .desk-icon { display: block; margin-bottom: 8px; }
+    .mini-desk strong { display: block; font-size: 11px; }
+    .mini-desk span:last-child { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
     .work-panel { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 15px; }
-    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; padding: 12px 16px; border-radius: 10px; background: #183c30; color: #fff; opacity: 0; transition: .2s; }
-    .toast.show { opacity: 1; }
+    .work-card, .ask-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .work-card { min-height: 240px; padding: 20px; }
+    .work-card h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.025em; }
+    .work-card > p { max-width: 720px; margin: 0; color: var(--muted); font-size: 12px; }
+    .work-content { margin-top: 18px; }
+    .work-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .work-list li { display: flex; align-items: start; gap: 9px; color: #40564c; font-size: 12px; }
+    .list-mark { flex: 0 0 17px; height: 17px; display: grid; place-items: center; border-radius: 6px; background: var(--mint); color: var(--green); font-size: 10px; font-weight: 800; }
+    .callout { margin-top: 16px; padding: 11px 12px; border-left: 3px solid #b5c77e; border-radius: 0 8px 8px 0; background: #f4f5e8; color: #57654b; font-size: 11px; }
+    .roadmap { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 15px; }
+    .roadmap-step { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: #41584d; background: #fbfbf6; font-size: 10px; }
+    .roadmap-arrow { color: #99a89b; font-size: 12px; }
+    .ask-card { padding: 16px; }
+    .ask-card h3 { margin: 0 0 5px; font-size: 13px; }
+    .ask-card > p { margin: 0; color: var(--muted); font-size: 10px; }
+    .model-picker { display: grid; gap: 5px; margin-top: 12px; color: var(--muted); font-size: 9px; font-weight: 650; }
+    .model-picker select { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 10px; }
+    .model-picker select:disabled { color: var(--muted); }
+    .prompt-row { display: flex; gap: 6px; margin-top: 13px; }
+    .prompt-row input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 11px; }
+    .prompt-row button { width: 37px; border: 0; border-radius: 8px; background: var(--green); color: white; cursor: pointer; }
+    .prompt-row button:hover { background: var(--green-dark); }
+    .answer { min-height: 65px; margin-top: 11px; padding: 10px; border-radius: 8px; background: #f2f5ee; color: #4a6053; font-size: 10px; white-space: pre-wrap; }
+    .answer:empty { display: none; }
+    .prototype-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 20px; padding: 12px 14px; border: 1px solid #e9dfc9; border-radius: 10px; background: #f9f4e8; color: #796545; font-size: 10px; }
+    .prototype-note strong { color: #685332; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 5; max-width: 320px; padding: 12px 16px; border-radius: 10px; background: #183c30; color: white; box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
-/* =========================================================
-   [CSS - PART 0] KANICHAM HQ HERO CONTAINER & TOOLBAR
-   Replace your old .office-wrap / .office-map styles with this.
-   ========================================================= */
-.office-wrap {
-  position: relative;
-  margin-bottom: 25px;
-  padding: 18px;
-  overflow: hidden;
-  border: 1px solid #d7e2dd;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #f3f7f5 0%, #e9f0ec 100%);
-  box-shadow: 0 12px 30px rgba(20, 61, 50, 0.08);
-}
-.office-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.office-head h2 { margin: 0; font-size: 14px; font-weight: 800; color: #162a26; letter-spacing: .01em; }
-.office-head-sub { color: #5b726a; font-size: 11px; margin-left: 8px; font-weight: 500; }
-.hq-controls { display: flex; align-items: center; gap: 8px; }
-.hq-sos-btn {
-  border: 0;
-  border-radius: 999px;
-  padding: 7px 14px;
-  background: #c0392b;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .04em;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(192, 57, 43, 0.28);
-  transition: transform .15s, background .15s;
-}
-.hq-sos-btn:hover { transform: translateY(-1px); background: #a83226; }
-.hq-sos-btn.active { background: #1d5b47; box-shadow: 0 4px 12px rgba(29, 91, 71, 0.28); }
-.floor {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid #d5e0da;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #dff0fa 0%, #eef6fa 60%, #d7e8ec 100%);
-}
-.office-map { display: block; width: 100%; height: auto; }
-
-/* =========================================================
-   [CSS - PART 1] HOVER, FOCUS & ACTIVE ROOM HIGHLIGHTS
-   ========================================================= */
-.iso-zone { cursor: pointer; transition: filter .2s ease, opacity .2s ease; outline: none; }
-.office-map.has-hover .iso-zone:not(:hover):not(:focus-visible) { opacity: 0.72; }
-.iso-zone:hover, .iso-zone:focus-visible {
-  filter: drop-shadow(0 10px 16px rgba(20, 61, 50, 0.26));
-}
-.iso-zone.selected .zone-outline { stroke: #ef5b25 !important; stroke-width: 3.5px !important; }
-.badge-pill {
-  fill: #ffffff;
-  stroke: #8fa9a0;
-  stroke-width: 1.5;
-  filter: drop-shadow(0 3px 6px rgba(22, 42, 38, 0.14));
-}
-.badge-title { fill: #162a26; font: 800 10.5px/1 system-ui, sans-serif; letter-spacing: .04em; }
-.badge-sub { fill: #4d6a62; font: 600 8px/1 system-ui, sans-serif; }
-
-/* =========================================================
-   [CSS - PART 2] SUBTLE IN-PLACE MICRO-ANIMATIONS
-   ========================================================= */
-@keyframes hqFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes hqPersonBob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-1.8px); }
-}
-@keyframes hqWave {
-  0%, 100% { transform: translateX(0px); opacity: .75; }
-  50% { transform: translateX(10px); opacity: .4; }
-}
-@keyframes hqBeamPulse {
-  0%, 100% { opacity: .28; }
-  50% { opacity: .68; }
-}
-@keyframes hqRadarSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes hqLighthouseSweep {
-  0%, 100% { opacity: .15; transform: rotate(-10deg); }
-  50% { opacity: .55; transform: rotate(12deg); }
-}
-@keyframes hqScreenBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .62; }
-}
-@keyframes hqBeaconRing {
-  0% { transform: scale(.7); opacity: .95; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-@keyframes hqBoatBob {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-2.5px) rotate(-0.8deg); }
-}
-
-.anim-float { animation: hqFloat 3.6s ease-in-out infinite; }
-.anim-person { animation: hqPersonBob 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
-.anim-person.d1 { animation-delay: .4s; }
-.anim-person.d2 { animation-delay: .9s; }
-.anim-person.d3 { animation-delay: 1.3s; }
-.anim-wave { animation: hqWave 4.2s ease-in-out infinite; }
-.anim-wave.d1 { animation-delay: 1.2s; }
-.anim-beam { animation: hqBeamPulse 2.6s ease-in-out infinite; }
-.anim-radar { animation: hqRadarSpin 4.5s linear infinite; transform-box: fill-box; transform-origin: center; }
-.anim-lighthouse { animation: hqLighthouseSweep 5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
-.anim-screen { animation: hqScreenBlink 2.8s ease-in-out infinite; }
-.anim-boat { animation: hqBoatBob 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-
-/* =========================================================
-   [CSS - PART 3] TEST SOS ALERT MODE (TOGGLED BY JS)
-   ========================================================= */
-.sos-beacon { display: none; }
-.office-wrap.sos-active .sos-beacon { display: inline; }
-.sos-ring {
-  animation: hqBeaconRing 1.3s ease-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.office-wrap.sos-active .anim-drone-launch {
-  transform: translate(35px, 14px);
-  transition: transform 2.2s ease-in-out;
-}
-.office-wrap.sos-active .anim-boat-launch {
-  transform: translate(26px, 12px);
-  transition: transform 2.4s ease-in-out;
-}
-
-/* =========================================================
-   [CSS - PART 4] HOVER STATUS TOOLTIP CARD
-   ========================================================= */
-.hq-tooltip {
-  position: absolute;
-  z-index: 20;
-  pointer-events: none;
-  min-width: 215px;
-  max-width: 260px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid #c9d8d1;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 12px 26px rgba(20, 61, 50, 0.16);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity .15s ease, transform .15s ease;
-}
-.hq-tooltip.visible { opacity: 1; transform: translateY(0); }
-.hq-tt-head { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; color: #162a26; }
-.hq-tt-dot { width: 8px; height: 8px; border-radius: 50%; background: #27ae60; flex: 0 0 8px; }
-.hq-tt-dot.warn { background: #e67e22; }
-.hq-tt-dot.alert { background: #c0392b; }
-.hq-tt-status { margin-top: 4px; font-size: 10.5px; color: #365048; line-height: 1.35; }
-.hq-tt-cta { margin-top: 6px; font-size: 9.5px; font-weight: 700; color: #1d5b47; text-transform: uppercase; letter-spacing: .05em; }
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 205px minmax(0,1fr); }
+      .sidebar { padding-inline: 13px; }
+      main { padding-inline: 24px; }
+      .office-layout { grid-template-columns: minmax(0,1fr); }
+      .desk-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .work-panel { grid-template-columns: minmax(0,1fr) 255px; }
+    }
+    @media (max-width: 700px) {
+      .shell { display: block; padding-bottom: 70px; }
+      .sidebar { position: fixed; z-index: 4; inset: auto 0 0; width: 100%; height: auto; padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-top: 1px solid rgba(255,255,255,.1); }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .desk-nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+      .nav-item { min-width: 76px; min-height: 52px; flex: 0 0 76px; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 2px; border-radius: 8px; font-size: 9px; }
+      .nav-icon { font-size: 16px; }
+      .nav-item small { display: none; }
+      main { padding: 19px 15px 30px; }
+      .topbar { align-items: flex-start; flex-wrap: wrap; margin-bottom: 22px; }
+      .crumb { flex: 1 1 100%; }
+      .top-status { width: 100%; min-width: 0; flex: 0 0 100%; justify-content: flex-start; gap: 6px; }
+      .mobile-brand { display: inline; margin-right: 7px; color: var(--green); font-weight: 750; }
+      .top-status { font-size: 10px; }
+      .page-head { align-items: start; flex-direction: column; margin-bottom: 20px; }
+      .head-actions { width: 100%; }
+      .office-wrap { padding: 13px; }
+      .office-layout { grid-template-columns: 1fr; }
+      .signal-section { padding: 13px; }
+      .signal-flow { grid-template-columns: 1fr; gap: 7px; }
+      .flow-arrow { min-height: 29px; }
+      .flow-arrow span:first-child { transform: rotate(90deg); }
+      .floor { min-height: 0; padding: 0; }
+      .floor-label { padding: 12px 12px 0; }
+      .office-map { min-width: 720px; }
+      .floor { overflow-x: auto; }
+      .desk-list { gap: 8px; margin-bottom: 22px; }
+      .mini-desk { min-height: 91px; padding: 10px; }
+      .work-panel { grid-template-columns: 1fr; }
+      .work-card { padding: 16px; }
+    }
+    @media (max-width: 390px) {
+      .head-actions .button { flex: 1; padding-inline: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="sidebar" aria-label="Kanicham desks">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">K</div>
-      <div><div class="brand-name">kanicham</div><div class="brand-caption">Field safety studio</div></div>
-    </div>
-    <nav class="desk-nav">
-      <button class="nav-item" data-desk="home" aria-current="page">Office overview</button>
-      <button class="nav-item" data-desk="research">Research (Weather)</button>
-      <button class="nav-item" data-desk="rnd">R&amp;D studio (Product)</button>
-      <button class="nav-item" data-desk="sales">Design &amp; partnerships</button>
-      <button class="nav-item" data-desk="response">Response hub</button>
-      <button class="nav-item" data-desk="deployment">Coastal rescue &amp; dock</button>
-      <button class="nav-item" data-desk="boss">Chief's command</button>
-    </nav>
-  </aside>
-  <main>
-    <div class="topbar">
-      <div class="crumb">KANICHAM / <strong id="breadcrumb">Office overview</strong></div>
-      <div class="top-status"><span id="ai-mode">Demo replies · static preview</span> · <span id="today-label"></span></div>
-    </div>
-    <section class="page-head">
-      <div>
-        <div style="color:var(--green);font-size:11px;font-weight:750;text-transform:uppercase;">A safer day on the water starts here</div>
-        <h1 id="page-title" style="margin:6px 0;">Welcome to Kanicham HQ.</h1>
-        <p id="page-intro" style="margin:0;color:var(--muted);">Explore the connected headquarters concept, from command and ocean research to the coastal rescue dock.</p>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Kanicham desks">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M3 15.5c2.4 0 2.4-1.6 4.8-1.6s2.4 1.6 4.8 1.6 2.4-1.6 4.8-1.6 2.4 1.6 4.8 1.6M4 19c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2M12 3v7m-3-3 3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="brand-name">kanicham</div><div class="brand-caption">Field safety studio</div></div>
       </div>
-      <div style="display:flex;gap:9px;">
-        <button class="button" id="show-roadmap">View project stages</button>
-        <button class="button primary" id="open-boss">Ask the Chief</button>
+      <div class="nav-label">Your office</div>
+      <nav class="desk-nav">
+        <button class="nav-item" data-desk="home" aria-current="page"><span class="nav-icon">⌂</span><span>Office overview</span></button>
+        <button class="nav-item" data-desk="research"><span class="nav-icon">⌕</span><span>Research</span></button>
+        <button class="nav-item" data-desk="rnd"><span class="nav-icon">⚒</span><span>R&amp;D studio</span></button>
+        <button class="nav-item" data-desk="sales"><span class="nav-icon">↗</span><span>Market &amp; sales</span></button>
+        <button class="nav-item" data-desk="website"><span class="nav-icon">▣</span><span>Website &amp; demo</span></button>
+        <button class="nav-item" data-desk="response"><span class="nav-icon">⌁</span><span>Response hub</span></button>
+        <button class="nav-item" data-desk="deployment"><span class="nav-icon">⚑</span><span>Deployment &amp; support</span></button>
+        <button class="nav-item" data-desk="boss"><span class="nav-icon">✳</span><span>Chief desk</span><small>5</small></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-label">Workspace</div>
+        <div class="privacy-card"><strong><span class="privacy-dot"></span>Private concept space</strong>Prototype only · no files or chats are saved</div>
       </div>
-    </section>
+    </aside>
 
-<!-- =========================================================
-     [HTML - TOP HERO] KANICHAM — OCEAN SAFETY HQ & RESCUE STATION
-     Replace your entire <section class="office-wrap">...</section>
-     with this block. Each room is labeled clearly for easy editing.
-     ========================================================= -->
-<section class="office-wrap" id="hq-hero" aria-label="Kanicham ocean safety headquarters">
-  <div class="office-head">
-    <div>
-      <h2>KANICHAM — OCEAN SAFETY HEADQUARTERS &amp; RESCUE STATION
-        <span class="office-head-sub">Hover any room for live AI status · Click to open workspace</span>
-      </h2>
-    </div>
-    <div class="hq-controls">
-      <button type="button" class="hq-sos-btn" id="hq-test-sos-btn">🚨 TEST SOS</button>
-    </div>
+    <main>
+      <div class="topbar">
+        <div class="crumb"><span class="mobile-brand">KANICHAM /</span><strong id="breadcrumb">Office overview</strong></div>
+        <div class="top-status"><span class="status-dot"></span>Concept workspace <span id="ai-mode" class="ai-mode">Checking AI…</span><span aria-hidden="true">·</span><span id="today-label"></span><button class="button" id="logout-button" type="button" hidden>Sign out</button></div>
+      </div>
+
+      <section class="page-head">
+        <div>
+          <div class="eyebrow">A safer day on the water starts here</div>
+          <h1 id="page-title">Welcome to Kanicham HQ.</h1>
+          <p class="intro" id="page-intro">Explore the connected headquarters concept, from command and ocean research to the coastal rescue dock. Choose a room to explore the team's work.</p>
+        </div>
+        <div class="head-actions">
+          <button class="button" id="show-roadmap">View project stages</button>
+          <button class="button primary" id="open-boss">Ask the Chief</button>
+        </div>
+      </section>
+
+      <section class="office-wrap" aria-label="Kanicham ocean safety headquarters concept">
+        <div class="office-head"><h2>KANICHAM — Ocean Safety Headquarters &amp; Rescue Station</h2><span>Concept illustration · select a room to explore</span></div>
+        <div class="office-layout">
+          <div class="floor">
+            <div class="floor-label">Command → research → response → coastal rescue · swipe horizontally on small screens</div>
+            <svg class="office-map" viewBox="0 0 1200 650" role="group" aria-labelledby="office-map-title office-map-description">
+              <title id="office-map-title">Kanicham ocean safety headquarters and rescue station</title>
+              <desc id="office-map-description">An interactive isometric concept showing five connected work areas from the Chief's office to a coastal rescue dock. All rescue activity is simulated.</desc>
+              <defs>
+                <linearGradient id="hq-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e7f2fb"/>
+                  <stop offset="1" stop-color="#c8e3f2"/>
+                </linearGradient>
+                <linearGradient id="hq-sea" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#7dc5dd"/>
+                  <stop offset="1" stop-color="#287c9e"/>
+                </linearGradient>
+                <g id="hq-platform">
+                  <polygon class="platform-shadow" points="-78,0 0,-45 78,0 0,45" transform="translate(0 13)"/>
+                  <polygon class="platform-left" points="-78,0 0,45 0,61 -78,16"/>
+                  <polygon class="platform-right" points="0,45 78,0 78,16 0,61"/>
+                  <polygon class="platform-top" points="-78,0 0,-45 78,0 0,45"/>
+                  <path d="M-45 0 0 26 45 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+                  <rect x="-23" y="-8" width="28" height="18" rx="2" fill="#fff" stroke="#9bb6c5" transform="skewY(-27)"/>
+                  <rect x="-18" y="-6" width="18" height="10" rx="1" fill="#4a8ba9" transform="skewY(-27)"/>
+                  <circle class="staff-head" cx="38" cy="-2" r="5"/>
+                  <path class="staff-body" d="M33 5h10l4 14H29z"/>
+                </g>
+              </defs>
+              <rect width="1200" height="650" fill="url(#hq-sky)"/>
+              <path d="M760 150 1200 235v415H650l90-160z" fill="url(#hq-sea)"/>
+              <path d="M0 245 535 128l285 173-548 306L0 466z" fill="#a8c28c"/>
+              <path d="m0 424 272 154 547-306 52 30-579 326L0 492z" fill="#d8c69f"/>
+              <path d="m75 225 570-127 287 168-570 319L75 416z" fill="#d7e3e8" stroke="#fff" stroke-width="4"/>
+              <path d="m112 238 530-118 248 145-530 295-248-144z" fill="#eaf1f2" stroke="#9fb4bd" stroke-width="2"/>
+              <path d="m145 248 210-47 83 48-210 118z" fill="#bfd4dc" stroke="#fff" stroke-width="3"/>
+              <path d="m355 201 213-48 83 49-213 118z" fill="#c6dce5" stroke="#fff" stroke-width="3"/>
+              <path d="m568 153 212 49 83 48-212-49z" fill="#c7dce5" stroke="#fff" stroke-width="3"/>
+              <path d="M860 360 1035 457v18l-175-97z" fill="#9f7959"/>
+              <path d="m1035 457 120-69v18l-120 69z" fill="#806044"/>
+              <path d="m860 360 120-69 175 97-120 69z" fill="#c79b6a" stroke="#fff" stroke-width="3"/>
+              <g fill="#8d6949" stroke="#f1d8b7" stroke-width="3">
+                <path d="m900 377 12-7v56l-12 7z"/><path d="m960 410 12-7v56l-12 7z"/>
+                <path d="m1024 375 12-7v56l-12 7z"/><path d="m1080 406 12-7v56l-12 7z"/>
+              </g>
+              <g aria-hidden="true" fill="none" stroke="#57b9d8" stroke-width="2" stroke-dasharray="6 6" opacity=".8">
+                <path d="M118 106 207 191"/><path d="M118 106 367 257"/>
+              </g>
+              <g aria-hidden="true" transform="translate(118 92)" stroke="#456b7d" stroke-width="2">
+                <ellipse cx="0" cy="0" rx="17" ry="7" fill="#d7e4ea"/>
+                <path d="M-22 0h44M0-15v30M-11-8l22 16M11-8-11 8" fill="none"/>
+                <circle cx="0" cy="0" r="5" fill="#829eac"/>
+              </g>
+              <g aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" opacity=".72">
+                <path d="M850 554q24-13 48 0t48 0"/><path d="M943 590q24-13 48 0t48 0"/>
+              </g>
+              <g aria-hidden="true" transform="translate(1080 510)">
+                <path d="m-42 12 67 0-14 17h-38z" fill="#ef783b" stroke="#7b4e38" stroke-width="3"/>
+                <path d="m-11 12 11-20 19 20z" fill="#fff1d2" stroke="#7b4e38" stroke-width="2"/>
+                <path d="M-29 34h54" stroke="#fff" stroke-width="3"/>
+              </g>
+
+              <path d="M180 190 370 255 560 320 750 385 940 450" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round" opacity=".75"/>
+              <path d="M180 190 370 255 560 320 750 385 940 450" fill="none" stroke="#8fa9b3" stroke-width="2" stroke-dasharray="7 7"/>
+
+              <g class="iso-zone tone-chief" data-desk="boss" role="button" tabindex="0" aria-label="Open Chief's command office" aria-pressed="false" transform="translate(180 190)">
+                <title>01 — Chief's Command</title><use href="#hq-platform"/>
+                <path d="M-42-21v-29h84v29M-42-21l42 24 42-24" fill="#d8e8f4" fill-opacity=".72" stroke="#6e91a7" stroke-width="2"/>
+                <path d="M-30-19v-24m24 37v-32m24 19v-25" stroke="#fff" stroke-width="3"/>
+                <circle cx="0" cy="-18" r="8" fill="#ef5b25"/><circle cx="0" cy="-18" r="15" fill="none" stroke="#ef5b25" stroke-opacity=".45" stroke-width="2"/>
+                <text class="room-name" x="0" y="77">01 · CHIEF'S COMMAND</text>
+                <text class="room-sub" x="0" y="90">PROJECT OVERVIEW</text>
+              </g>
+              <g class="iso-zone tone-rnd" data-desk="rnd" role="button" tabindex="0" aria-label="Open research and development studio" aria-pressed="false" transform="translate(370 255)">
+                <title>02 — R&amp;D and Ocean Research</title><use href="#hq-platform"/>
+                <rect x="-34" y="-34" width="20" height="28" rx="5" fill="#f3bd38" stroke="#9a7123" stroke-width="2" transform="rotate(-18 -24 -20)"/>
+                <rect x="-30" y="-30" width="11" height="17" rx="2" fill="#243d55" transform="rotate(-18 -24 -20)"/>
+                <circle cx="27" cy="-26" r="14" fill="none" stroke="#4f91ad" stroke-width="3"/>
+                <path d="M27-26q12-12 16 0t-16 0" fill="none" stroke="#4f91ad" stroke-width="2"/>
+                <text class="room-name" x="0" y="77">02 · R&amp;D + OCEAN</text>
+                <text class="room-sub" x="0" y="90">RESEARCH · DEVICE CONCEPTS</text>
+              </g>
+              <g class="iso-zone tone-sales" data-desk="sales" role="button" tabindex="0" aria-label="Open design and partnerships desk" aria-pressed="false" transform="translate(560 320)">
+                <title>03 — Design and Partnerships</title><use href="#hq-platform"/>
+                <rect x="-34" y="-29" width="68" height="37" rx="3" fill="#fff" stroke="#8da9b7" stroke-width="2" transform="skewY(-27)"/>
+                <path d="M-20-17h24m-24 8h42m-42 8h31" stroke="#5d9bb8" stroke-width="3" transform="skewY(-27)"/>
+                <circle cx="39" cy="-15" r="5" fill="#e89a57"/><circle cx="28" cy="-9" r="5" fill="#527a66"/>
+                <text class="room-name" x="0" y="77">03 · DESIGN + PARTNERS</text>
+                <text class="room-sub" x="0" y="90">COMMUNITY · OUTREACH</text>
+              </g>
+              <g class="iso-zone tone-response" data-desk="response" role="button" tabindex="0" aria-label="Open maritime response hub" aria-pressed="false" transform="translate(750 385)">
+                <title>04 — Maritime Response Hub</title><use href="#hq-platform"/>
+                <rect x="-47" y="-46" width="94" height="42" rx="4" fill="#18334d" stroke="#fff" stroke-width="3" transform="skewY(-27)"/>
+                <path d="M-33-26h63m-63 9h52m-52 9h36" stroke="#56bbdd" stroke-width="3" transform="skewY(-27)"/>
+                <circle cx="27" cy="-35" r="6" fill="#ef5b25"/>
+                <text class="room-name" x="0" y="77">04 · RESPONSE HUB</text>
+                <text class="room-sub" x="0" y="90">DEMO ALERTS · SAR FLOW</text>
+              </g>
+              <g class="iso-zone tone-deployment" data-desk="deployment" role="button" tabindex="0" aria-label="Open coastal rescue station and dock" aria-pressed="false" transform="translate(940 450)">
+                <title>05 — Coastal Rescue Station and Dock</title><use href="#hq-platform"/>
+                <path d="M-32-14v-35h64v35" fill="#f8faf8" stroke="#6b8795" stroke-width="2"/>
+                <path d="M-20-14v-24h40v24" fill="#c4dce6" stroke="#6b8795" stroke-width="2"/>
+                <path d="M-6-38v-14h12v14" fill="#ef5b25" stroke="#fff" stroke-width="2"/>
+                <path d="M-33-2h66" stroke="#fff" stroke-width="3"/>
+                <text class="room-name" x="0" y="77">05 · COASTAL RESCUE</text>
+                <text class="room-sub" x="0" y="90">STATION · DOCK CONCEPT</text>
+              </g>
+            </svg>
+            <div class="map-legend"><span><i class="legend-dot"></i>Choose a room to open its workspace</span><span><i class="legend-dot sos"></i>Rescue activity is a local simulation</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="signal-section" aria-labelledby="signal-title">
+        <div class="signal-heading">
+          <div><h2 id="signal-title">From the boat to the shore office</h2><p>See how a future SOS workflow could appear on both sides.</p></div>
+          <span class="demo-badge">SIMULATION · NOT CONNECTED</span>
+        </div>
+        <div class="signal-flow">
+          <div class="flow-card">
+            <div class="flow-kicker">At sea · device concept</div>
+            <h3>Fisher's handheld</h3>
+            <div class="flow-sea-content">
+              <div class="mini-device" aria-hidden="true">KANICHAM<br>GPS · DEMO</div>
+              <div class="flow-copy"><strong>Demo vessel KC-01</strong><span>Location: fictional test area</span><span>Network: not connected</span><button class="sos-button" id="send-demo-sos" type="button">Send demo SOS</button></div>
+            </div>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><span>→</span><span>Example alert path<br>not a live signal</span></div>
+          <div class="flow-card">
+            <div class="flow-kicker">On shore · future operations view</div>
+            <h3>Search &amp; rescue office</h3>
+            <div class="rescue-screen" aria-live="polite">
+              <div class="rescue-top"><strong>Incoming alert queue</strong><span id="alert-status" class="alert-status">No live alerts</span></div>
+              <div class="rescue-body">
+                <div class="fake-map" id="alert-map" role="img" aria-label="Illustrative map; no GPS data"><span class="fake-map-label" id="map-label">MAP · DEMO ONLY</span></div>
+                <div class="alert-facts">
+                  <div class="alert-fact"><span>Device</span><strong id="alert-device">—</strong></div>
+                  <div class="alert-fact"><span>Received</span><strong id="alert-time">—</strong></div>
+                  <div class="alert-fact"><span>GPS coordinates</span><strong id="alert-position">No GPS feed</strong></div>
+                  <div class="alert-fact"><span>Battery</span><strong id="alert-battery">—</strong></div>
+                </div>
+              </div>
+              <div class="response-actions">
+                <button id="acknowledge-demo" type="button" disabled>Acknowledge demo</button>
+                <button id="handoff-demo" type="button" disabled>Simulate SAR handoff</button>
+                <button id="reset-demo" type="button" hidden>Reset demo</button>
+              </div>
+            </div>
+            <p class="signal-footnote">In a real service, an operator needs agreed procedures and working communications. This button sends nothing.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-heading"><h2>Choose where to work</h2><span>Each desk has a different point of view</span></div>
+      <section class="desk-list" aria-label="Work areas">
+        <button class="mini-desk" data-desk="research"><span class="desk-icon">⌕</span><strong>Research</strong><span>Evidence and opportunities</span></button>
+        <button class="mini-desk" data-desk="rnd"><span class="desk-icon">⚒</span><strong>R&amp;D</strong><span>Product concept and tests</span></button>
+        <button class="mini-desk" data-desk="sales"><span class="desk-icon">↗</span><strong>Sales team</strong><span>Market and partnerships</span></button>
+        <button class="mini-desk" data-desk="website"><span class="desk-icon">▣</span><strong>Website &amp; demo</strong><span>Tell the story and show it</span></button>
+        <button class="mini-desk" data-desk="response"><span class="desk-icon">⌁</span><strong>Response hub</strong><span>Simulated alert handling</span></button>
+        <button class="mini-desk" data-desk="deployment"><span class="desk-icon">⚑</span><strong>Deployment &amp; support</strong><span>Training and upkeep</span></button>
+      </section>
+
+      <div class="section-heading"><h2 id="workspace-title">From the Chief's office</h2><span id="workspace-label">A shared view of the work</span></div>
+      <section class="work-panel">
+        <article class="work-card" aria-live="polite">
+          <div class="eyebrow" id="desk-eyebrow">PROJECT OVERVIEW</div>
+          <h3 id="work-title">A useful idea, built with the people who need it.</h3>
+          <p id="work-summary">Kanicham is exploring a rugged, easy-to-use safety companion for small-scale fishers—designed around real needs, real constraints, and local input.</p>
+          <div class="work-content" id="work-content"></div>
+        </article>
+        <aside class="ask-card">
+          <h3 id="ask-title">Ask this desk</h3>
+          <p id="ask-hint">Try “What should we research first?” or open a desk to ask about its work.</p>
+          <label class="model-picker" for="model-select">FreeLLMAPI model
+            <select id="model-select" disabled><option>Checking local server…</option></select>
+          </label>
+          <form class="prompt-row" id="ask-form">
+            <input id="question" type="text" maxlength="180" autocomplete="off" placeholder="Ask a project question…" aria-label="Ask a project question">
+            <button type="submit" aria-label="Send question">↗</button>
+          </form>
+          <div class="answer" id="answer" aria-live="polite"></div>
+        </aside>
+      </section>
+
+      <div class="prototype-note"><span aria-hidden="true">ⓘ</span><span><strong>Early concept demo.</strong> The static preview uses illustrative replies; the hosted version sends prompts to the configured FreeLLMAPI service. Kanicham does not save chats. AI replies are not verified research, engineering specifications, weather forecasts, navigation, or emergency services.</span></div>
+    </main>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="floor" id="hq-floor">
-    <!-- Floating hover status card (populated by JS) -->
-    <div class="hq-tooltip" id="hq-tooltip" role="status" aria-live="polite">
-      <div class="hq-tt-head"><span class="hq-tt-dot" id="hq-tt-dot"></span><span id="hq-tt-title"></span></div>
-      <div class="hq-tt-status" id="hq-tt-status"></div>
-      <div class="hq-tt-cta">Click to enter AI workspace →</div>
-    </div>
+  <script>
+    const deskContent = {
+      home: {
+        title: "Office overview",
+        pageTitle: "Welcome to Kanicham HQ.",
+        intro: "Explore the connected headquarters concept, from command and ocean research to the coastal rescue dock. Choose a room to explore the team's work.",
+        eyebrow: "PROJECT OVERVIEW",
+        workTitle: "A useful idea, built with the people who need it.",
+        summary: "Kanicham is exploring a rugged, easy-to-use safety companion for small-scale fishers—designed around real needs, real constraints, and local input.",
+        label: "A shared view of the work",
+        points: ["Start by listening to fishing communities and local rescue organizations.", "Research existing safety products, connectivity, repairability, and affordability.", "Turn findings into a testable concept before making hardware or safety claims."],
+        callout: "This prototype is a planning workspace. No product, live forecast, or rescue link exists yet."
+      },
+      research: {
+        title: "Research",
+        pageTitle: "Start with evidence.",
+        intro: "Explore what is known, what already exists, and what needs to be learned from fishers and local experts.",
+        eyebrow: "RESEARCH ROOM",
+        workTitle: "Find the gap before designing the answer.",
+        summary: "A useful research pass should compare existing products and studies, then test whether those solutions work for small-scale fishers in the intended region.",
+        label: "Research priorities",
+        points: ["Review documented fishing-safety needs, accident patterns, and local response practices.", "Compare established marine distress devices, life-saving equipment, rugged phones, and community alert systems.", "Investigate coverage gaps, satellite or radio options, device cost, charging, and repair access.", "Interview fishers, families, cooperatives, and rescue services; validate findings in local languages."],
+        callout: "No studies or product claims have been verified or linked yet. A production research desk should cite sources, dates, locations, and limitations."
+      },
+      rnd: {
+        title: "R&D studio",
+        pageTitle: "Make the concept testable.",
+        intro: "Shape the handheld device, mounting idea, screen modes, and emergency flow as hypotheses to test—not finished specifications.",
+        eyebrow: "R&D WORKSHOP",
+        workTitle: "From rough idea to field-tested prototype.",
+        summary: "The current visual is a concept sketch: a tough handheld display, quick-release mount, simple risk information, and a guarded physical SOS button.",
+        label: "Concept workbench",
+        points: ["Explore a mounted status view and a simple handheld view that stays usable in sun, spray, and with wet hands.", "Prototype a guarded, tactile SOS control and test accidental presses and one-handed use.", "Map the alert path: trigger → location and time → available network → receiving office → confirmed response.", "Test drop, water, salt, battery, charging, accessibility, and repairability with qualified partners."],
+        callout: "The illustration is not a build-ready diagram. Waterproofing, radio performance, location accuracy, and distress signaling need qualified engineering and field validation."
+      },
+      sales: {
+        title: "Market & sales",
+        pageTitle: "Build trust before a market plan.",
+        intro: "Think about affordability, local ownership, distribution, and partnerships with the communities the product is meant to serve.",
+        eyebrow: "MARKET DESK",
+        workTitle: "A sustainable path starts with local partners.",
+        summary: "The customer, buyer, and person who benefits may be different. Validate that distinction with cooperatives and fishing communities before setting a price.",
+        label: "Questions for the market team",
+        points: ["Who should be involved in purchase decisions: individual fishers, cooperatives, NGOs, or public agencies?", "What price, maintenance plan, warranty, and replacement model is realistic locally?", "Could a pilot be supported by a cooperative, community program, or safety organization?", "How will training, language support, repairs, and feedback continue after launch?"],
+        callout: "No market size, pricing, sales channel, or partner relationship has been validated. Avoid making safety or rescue guarantees in any sales material."
+      },
+      website: {
+        title: "Website & demo",
+        pageTitle: "Show the idea, honestly.",
+        intro: "Plan a simple website that explains the problem, shows the evolving concept, and makes it easy for communities to give feedback.",
+        eyebrow: "WEB & DEMO LAB",
+        workTitle: "A demo should make the concept easy to understand.",
+        summary: "Use a visual product walkthrough to explain what the proposed device could do, while marking concept features and unbuilt services clearly.",
+        label: "Website outline",
+        points: ["Home: the safety problem, who the project is for, and current stage.", "How it could work: device concept, example warning flow, and SOS steps—clearly labeled as illustrative.", "Research & progress: dated sources, learning, decisions, open questions, and development updates.", "Get involved: feedback and pilot interest, with consent and privacy explained."],
+        callout: "This page is the first visual mock-up. Its sample screens and project replies are static demo content."
+      },
+      response: {
+        title: "Response hub",
+        pageTitle: "See the shore-side response.",
+        intro: "Explore a future operator's view of an alert—from a device report to acknowledgement and a locally agreed rescue handoff.",
+        eyebrow: "RESPONSE OPERATIONS",
+        workTitle: "An SOS is only useful if someone receives and acts on it.",
+        summary: "The response hub illustrates the other half of the product: a trained operator sees an alert, checks the details, acknowledges it, and follows a verified local procedure.",
+        label: "Illustrative response sequence",
+        points: ["Receive a device ID, time, last known position, and available battery/network details.", "An operator acknowledges the alert and tries the agreed check-in method.", "Follow the locally approved escalation and SAR contact procedure; record each action.", "If connectivity is unavailable, show the limitation and last-known information instead of implying delivery."],
+        callout: "Use the red “Send demo SOS” button above to animate a fictional alert. It stays in this browser and contacts no office, authority, or rescue service."
+      },
+      deployment: {
+        title: "Deployment & support",
+        pageTitle: "Plan for the life after launch.",
+        intro: "If the product is ever sold or distributed, plan how communities receive, register, learn, maintain, and get help with it.",
+        eyebrow: "DEPLOYMENT & SUPPORT",
+        workTitle: "A safety product needs a support system around it.",
+        summary: "A future rollout is more than shipping devices. It needs community partners, training, repair options, device accountability, and clear responsibility for any alert desk.",
+        label: "Future operating model",
+        points: ["Agree who supplies and maintains each device, and how battery and repair needs are handled.", "Offer onboarding in local languages; test SOS use and limitations with fishers and families.", "Define which organization monitors alerts, its hours and staffing, and how handoffs are confirmed.", "Set privacy, data retention, false-alarm, outage, and incident review procedures before any pilot."],
+        callout: "No product is for sale, no support team exists, and no response agreement is in place. These are future planning questions, not current services."
+      },
+      boss: {
+        title: "Chief desk",
+        pageTitle: "The whole project, in one view.",
+        intro: "The Chief desk connects research, product development, market thinking, and the public demo into a staged plan.",
+        eyebrow: "CHIEF'S OFFICE",
+        workTitle: "Move forward in stages—and make uncertainty visible.",
+        summary: "The safest next move is discovery with local fishers and rescue partners, followed by source-backed research and a low-risk prototype. Do not treat a concept sketch as a dependable safety system.",
+        label: "Suggested project sequence",
+        points: ["1 · Listen: choose a pilot community and learn its safety, language, connectivity, and affordability needs.", "2 · Verify: document sources, compare existing options, and ask local safety/rescue experts to review assumptions.", "3 · Prototype: test usability and the alert workflow without claiming operational rescue capability.", "4 · Pilot carefully: agree on responsibilities, maintenance, connectivity fallback, privacy, and evaluation measures."],
+        callout: "Key risks to resolve: no network at sea, false or missed alerts, unclear rescue responsibility, cost, battery failure, and unverified weather or route data."
+      }
+    };
 
-    <svg class="office-map" id="hq-svg" viewBox="0 0 1200 600" role="group" aria-label="Kanicham animated isometric headquarters">
-      <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#cfe8f7"/>
-          <stop offset="100%" stop-color="#f2f8fc"/>
-        </linearGradient>
-        <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#69b8d4"/>
-          <stop offset="100%" stop-color="#226f8f"/>
-        </linearGradient>
-        <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#5cc8ff" stop-opacity="0.55"/>
-          <stop offset="100%" stop-color="#5cc8ff" stop-opacity="0.02"/>
-        </linearGradient>
-        <linearGradient id="lightCone" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="#fff4b8" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
+    let activeDesk = "home";
+    const navItems = [...document.querySelectorAll("[data-desk]")];
+    const answerBox = document.getElementById("answer");
+    const aiModeBadge = document.getElementById("ai-mode");
+    const modelSelect = document.getElementById("model-select");
+    const logoutButton = document.getElementById("logout-button");
+    const deskConversations = new Map();
+    let localAiState = "checking";
+    let localAiError = "";
+    const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
 
-      <!-- =====================================================
-           [BLOCK 00] BACKGROUND: SKY, OCEAN, WAVES & LANDSLAB
-           ===================================================== -->
-      <rect width="1200" height="600" fill="url(#skyGrad)"/>
-      <path d="M720 290 L1200 290 L1200 600 L540 600 Z" fill="url(#seaGrad)"/>
-      <!-- Animated wave ripples -->
-      <g fill="none" stroke="#e4f6fc" stroke-width="2.2" stroke-linecap="round">
-        <path class="anim-wave" d="M840 480 q18 -7 36 0 t36 0"/>
-        <path class="anim-wave d1" d="M980 430 q16 -6 32 0 t32 0"/>
-        <path class="anim-wave" d="M790 545 q20 -8 40 0 t40 0"/>
-        <path class="anim-wave d1" d="M1060 515 q14 -6 28 0 t28 0"/>
-      </g>
-      <!-- Coastal cliff / isometric base slab -->
-      <path d="M40 280 L610 580 L610 600 L40 315 Z" fill="#7c634a"/>
-      <path d="M40 280 L430 100 L930 330 L610 580 Z" fill="#d9e5dc" stroke="#ffffff" stroke-width="3"/>
-
-      <!-- =====================================================
-           [BLOCK 01] 01 • CHIEF'S COMMAND
-           ===================================================== -->
-      <g class="iso-zone" data-desk="boss" data-room="01" role="button" tabindex="0" aria-label="01 Chief's Command">
-        <path class="zone-outline" d="M95 255 L265 170 L395 232 L225 318 Z" fill="#e8f1f5" stroke="#8fb0bd" stroke-width="2"/>
-        <!-- Command dome wall -->
-        <path d="M130 225 L130 148 Q225 102 320 148 L320 225 Z" fill="#214658" stroke="#c8dce6" stroke-width="2"/>
-        <!-- Curved screen data glow -->
-        <path class="anim-screen" d="M150 206 L150 162 Q225 128 300 162 L300 206 Z" fill="#1b3a4b" stroke="#63c7e6" stroke-width="1.5"/>
-        <!-- Radar hologram table -->
-        <ellipse cx="225" cy="236" rx="40" ry="18" fill="#12303e" stroke="#62d2f5" stroke-width="2"/>
-        <ellipse class="anim-radar" cx="225" cy="236" rx="24" ry="10" fill="none" stroke="#8de2ff" stroke-dasharray="12 6" stroke-width="2"/>
-        <!-- SOS red beacon inside Boss office (hidden until TEST SOS) -->
-        <g class="sos-beacon">
-          <circle class="sos-ring" cx="225" cy="236" r="10" fill="none" stroke="#ff3b30" stroke-width="2.5"/>
-          <circle cx="225" cy="236" r="6" fill="#ff3b30" stroke="#fff" stroke-width="1.5"/>
-        </g>
-        <!-- Standing team (subtle bobbing) -->
-        <g class="anim-person"><circle cx="182" cy="222" r="4.5" fill="#e6b08a"/><rect x="177" y="227" width="10" height="16" rx="3" fill="#2d4c5c"/></g>
-        <g class="anim-person d1"><circle cx="268" cy="220" r="4.5" fill="#e6b08a"/><rect x="263" y="225" width="10" height="16" rx="3" fill="#1d5b47"/></g>
-        <g class="anim-person d2"><circle cx="225" cy="212" r="4.5" fill="#f0c3a2"/><rect x="220" y="217" width="10" height="15" rx="3" fill="#d35400"/></g>
-        <!-- Satellite + animated downlink beam -->
-        <g class="anim-float" transform="translate(155, 62)">
-          <rect x="-12" y="-7" width="24" height="14" rx="2" fill="#9fb8c7" stroke="#315263"/>
-          <rect x="-34" y="-5" width="18" height="10" fill="#4f9cc9" stroke="#2c5973"/>
-          <rect x="16" y="-5" width="18" height="10" fill="#4f9cc9" stroke="#2c5973"/>
-        </g>
-        <polygon class="anim-beam" points="155,76 190,210 255,210" fill="url(#beamGrad)"/>
-        <!-- Badge -->
-        <line x1="255" y1="122" x2="255" y2="95" stroke="#355a66" stroke-width="1.5"/>
-        <rect class="badge-pill" x="255" y="72" width="172" height="28" rx="7"/>
-        <text class="badge-title" x="265" y="89">01 • CHIEF'S COMMAND</text>
-      </g>
-
-      <!-- =====================================================
-           [BLOCK 02A] 02A • R&D (PRODUCT ENGINEERING)
-           ===================================================== -->
-      <g class="iso-zone" data-desk="rnd" data-room="02A" role="button" tabindex="0" aria-label="02A R&D Product">
-        <path class="zone-outline" d="M300 322 L425 258 L515 302 L390 366 Z" fill="#e6f2f0" stroke="#7ea8a0" stroke-width="2"/>
-        <!-- Glowing Product 1 handheld hologram -->
-        <g class="anim-float" transform="translate(385, 290)">
-          <rect x="-14" y="-24" width="28" height="44" rx="6" fill="#f3b229" stroke="#8a5a00" stroke-width="2"/>
-          <rect x="-9" y="-16" width="18" height="18" rx="2" fill="#1e3c4a"/>
-          <circle cx="0" cy="11" r="4" fill="#d63031"/>
-        </g>
-        <!-- Engineer micro-motion -->
-        <g class="anim-person d1"><circle cx="348" cy="300" r="4.5" fill="#e6b08a"/><rect x="343" y="305" width="10" height="16" rx="3" fill="#2c3e50"/></g>
-        <!-- Badge -->
-        <line x1="405" y1="250" x2="405" y2="180" stroke="#355a66" stroke-width="1.5"/>
-        <rect class="badge-pill" x="405" y="152" width="166" height="32" rx="7"/>
-        <text class="badge-title" x="415" y="167">02A • R&amp;D (PRODUCT)</text>
-        <text class="badge-sub" x="415" y="178">Devices &amp; Sub-Trackers</text>
-      </g>
-
-      <!-- =====================================================
-           [BLOCK 02B] 02B • WEATHER RESEARCH
-           ===================================================== -->
-      <g class="iso-zone" data-desk="research" data-room="02B" role="button" tabindex="0" aria-label="02B Weather Research">
-        <path class="zone-outline" d="M425 258 L545 198 L635 242 L515 302 Z" fill="#e5eef7" stroke="#7c9bbd" stroke-width="2"/>
-        <!-- Weather map wall screen -->
-        <path class="anim-screen" d="M448 242 L448 192 L542 148 L542 198 Z" fill="#1a3a52" stroke="#85b8e3" stroke-width="2"/>
-        <circle class="anim-radar" cx="496" cy="196" r="14" fill="none" stroke="#8ce0ff" stroke-dasharray="6 4" stroke-width="2"/>
-        <!-- Researcher micro-motion -->
-        <g class="anim-person d2"><circle cx="510" cy="240" r="4.5" fill="#e6b08a"/><rect x="505" y="245" width="10" height="16" rx="3" fill="#ffffff" stroke="#8fb0bd"/></g>
-        <!-- Badge -->
-        <line x1="538" y1="188" x2="585" y2="188" stroke="#355a66" stroke-width="1.5"/>
-        <rect class="badge-pill" x="585" y="172" width="188" height="32" rx="7"/>
-        <text class="badge-title" x="595" y="187">02B • WEATHER RESEARCH</text>
-        <text class="badge-sub" x="595" y="198">Storm &amp; Ocean Telemetry</text>
-      </g>
-
-      <!-- =====================================================
-           [BLOCK 03] 03 • DESIGN & PARTNERSHIPS
-           ===================================================== -->
-      <g class="iso-zone" data-desk="sales" data-room="03" role="button" tabindex="0" aria-label="03 Design and Partnerships">
-        <path class="zone-outline" d="M475 375 L615 304 L735 362 L595 434 Z" fill="#f7f0e6" stroke="#c7b293" stroke-width="2"/>
-        <!-- Meeting table -->
-        <ellipse cx="605" cy="368" rx="36" ry="18" fill="#c79e6d" stroke="#7d5c35" stroke-width="1.5"/>
-        <!-- Wall chart -->
-        <rect class="anim-screen" x="570" y="302" width="46" height="28" rx="3" fill="#ffffff" stroke="#8fb0bd" stroke-width="1.5"/>
-        <rect x="578" y="316" width="6" height="10" fill="#1d5b47"/>
-        <rect x="588" y="310" width="6" height="16" fill="#e67e22"/>
-        <rect x="598" y="306" width="6" height="20" fill="#2980b9"/>
-        <!-- Team micro-motion -->
-        <g class="anim-person"><circle cx="578" cy="348" r="4" fill="#e6b08a"/><rect x="574" y="352" width="8" height="12" rx="2" fill="#2980b9"/></g>
-        <g class="anim-person d3"><circle cx="632" cy="350" r="4" fill="#e6b08a"/><rect x="628" y="354" width="8" height="12" rx="2" fill="#1d5b47"/></g>
-        <!-- Badge -->
-        <line x1="650" y1="305" x2="650" y2="262" stroke="#355a66" stroke-width="1.5"/>
-        <rect class="badge-pill" x="650" y="236" width="184" height="28" rx="7"/>
-        <text class="badge-title" x="660" y="254">03 • DESIGN &amp; PARTNERSHIPS</text>
-      </g>
-
-      <!-- =====================================================
-           [BLOCK 04] 04 • MARITIME RESPONSE HUB
-           ===================================================== -->
-      <g class="iso-zone" data-desk="response" data-room="04" role="button" tabindex="0" aria-label="04 Maritime Response Hub">
-        <path class="zone-outline" d="M620 448 L785 365 L920 432 L755 516 Z" fill="#dbe6ec" stroke="#6f90a3" stroke-width="2"/>
-        <!-- Big curved emergency command screen -->
-        <path class="anim-screen" d="M675 390 L675 335 Q775 292 865 342 L865 397 Z" fill="#142b38" stroke="#63c7e6" stroke-width="2"/>
-        <circle class="anim-radar" cx="775" cy="358" r="20" fill="none" stroke="#ff9f43" stroke-dasharray="10 5" stroke-width="2"/>
-        <!-- SOS red beacon on Response Hub screen (hidden until TEST SOS) -->
-        <g class="sos-beacon">
-          <circle class="sos-ring" cx="775" cy="358" r="14" fill="none" stroke="#ff3b30" stroke-width="3"/>
-          <circle cx="775" cy="358" r="7" fill="#ff3b30" stroke="#fff" stroke-width="1.5"/>
-        </g>
-        <!-- Seated operators -->
-        <g class="anim-person d1"><circle cx="720" cy="415" r="4.5" fill="#e6b08a"/><rect x="715" y="420" width="10" height="14" rx="3" fill="#e67e22"/></g>
-        <g class="anim-person d2"><circle cx="772" cy="438" r="4.5" fill="#e6b08a"/><rect x="767" y="443" width="10" height="14" rx="3" fill="#2c3e50"/></g>
-        <g class="anim-person"><circle cx="822" cy="418" r="4.5" fill="#e6b08a"/><rect x="817" y="423" width="10" height="14" rx="3" fill="#2c3e50"/></g>
-        <!-- Badge -->
-        <line x1="812" y1="322" x2="812" y2="294" stroke="#355a66" stroke-width="1.5"/>
-        <rect class="badge-pill" x="812" y="268" width="194" height="28" rx="7"/>
-        <text class="badge-title" x="822" y="286">04 • MARITIME RESPONSE HUB</text>
-      </g>
-
-      <!-- =====================================================
-           [BLOCK 05] 05 • COASTAL RESCUE STATION & DOCK
-           ===================================================== -->
-      <g class="iso-zone" data-desk="deployment" data-room="05" role="button" tabindex="0" aria-label="05 Coastal Rescue Station and Dock">
-        <path class="zone-outline" d="M890 422 L995 370 L1085 415 L980 468 Z" fill="#efe4d2" stroke="#b09a7a" stroke-width="2"/>
-        <!-- Lighthouse + sweeping beam -->
-        <g transform="translate(945, 392)">
-          <polygon class="anim-lighthouse" points="0,-54 115,-80 115,-22" fill="url(#lightCone)"/>
-          <path d="M-12,0 L-7,-52 L7,-52 L12,0 Z" fill="#ffffff" stroke="#8a7c6a" stroke-width="1.5"/>
-          <rect x="-10" y="-38" width="20" height="11" fill="#c0392b"/>
-          <rect x="-8" y="-18" width="16" height="10" fill="#c0392b"/>
-          <rect x="-9" y="-60" width="18" height="9" rx="2" fill="#f1c40f" stroke="#7f6a1a"/>
-        </g>
-        <!-- Wooden dock -->
-        <path d="M980 465 L1125 535 L1102 548 L958 478 Z" fill="#9c7a54" stroke="#664e34" stroke-width="1.5"/>
-        <!-- Hovering drone (moves on TEST SOS) -->
-        <g class="anim-drone-launch">
-          <g class="anim-float" transform="translate(1035, 355)">
-            <ellipse cx="0" cy="0" rx="14" ry="5" fill="#dce6eb" stroke="#2c3e50" stroke-width="1.5"/>
-            <line x1="-22" y1="-4" x2="-8" y2="-2" stroke="#2c3e50" stroke-width="2"/>
-            <line x1="22" y1="-4" x2="8" y2="-2" stroke="#2c3e50" stroke-width="2"/>
-            <polygon class="anim-beam" points="0,4 -24,62 24,62" fill="url(#beamGrad)"/>
-          </g>
-        </g>
-        <!-- Rescue boat (bobs in water & launches on TEST SOS) -->
-        <g class="anim-boat-launch">
-          <g class="anim-boat" transform="translate(945, 535)">
-            <path d="M-42,0 L28,0 L46,-12 L-30,-18 Z" fill="#e67e22" stroke="#6e3503" stroke-width="2"/>
-            <rect x="-18" y="-26" width="24" height="12" rx="3" fill="#ffffff" stroke="#2c3e50"/>
-          </g>
-        </g>
-        <!-- Stand-by RNLI-style crew -->
-        <g class="anim-person"><circle cx="918" cy="436" r="4" fill="#e6b08a"/><rect x="914" y="440" width="8" height="12" rx="2" fill="#f1c40f"/></g>
-        <g class="anim-person d2"><circle cx="932" cy="442" r="4" fill="#e6b08a"/><rect x="928" y="446" width="8" height="12" rx="2" fill="#e67e22"/></g>
-        <!-- Badge -->
-        <line x1="1005" y1="365" x2="1005" y2="322" stroke="#355a66" stroke-width="1.5"/>
-        <rect class="badge-pill" x="980" y="294" width="194" height="32" rx="7"/>
-        <text class="badge-title" x="990" y="309">05 • COASTAL RESCUE</text>
-        <text class="badge-sub" x="990" y="320">Station, Boats &amp; Dock</text>
-      </g>
-    </svg>
-  </div>
-</section>
-    <section class="signal-section" aria-labelledby="signal-title">
-      <h2 id="signal-title" style="margin:0 0 6px;">From the boat to the shore office</h2>
-      <p style="margin:0 0 12px;color:var(--muted);">Simulation · Not connected. Use Test SOS above or trigger a demo alert below.</p>
-      <button class="button primary" id="send-demo-sos" type="button">Send demo SOS</button>
-      <div id="alert-status" style="margin-top:10px;font-weight:700;">No live alerts</div>
-      <div>Device: <strong id="alert-device">—</strong> · Time: <strong id="alert-time">—</strong> · GPS: <strong id="alert-position">No GPS feed</strong> · Battery: <strong id="alert-battery">—</strong></div>
-      <div style="margin-top:10px;display:flex;gap:8px;">
-        <button class="button" id="acknowledge-demo" disabled>Acknowledge demo</button>
-        <button class="button" id="handoff-demo" disabled>Simulate SAR handoff</button>
-        <button class="button" id="reset-demo" hidden>Reset demo</button>
-      </div>
-    </section>
-
-    <section class="desk-list" aria-label="Work areas">
-      <button class="mini-desk" data-desk="research"><strong>Weather Research</strong><br><span>Storm &amp; ocean telemetry</span></button>
-      <button class="mini-desk" data-desk="rnd"><strong>R&amp;D (Product)</strong><br><span>Handheld &amp; sub-trackers</span></button>
-      <button class="mini-desk" data-desk="sales"><strong>Design &amp; Partnerships</strong><br><span>UI, decks &amp; rollout</span></button>
-      <button class="mini-desk" data-desk="response"><strong>Response Hub</strong><br><span>SOS queue &amp; SAR handoff</span></button>
-    </section>
-
-    <section class="work-panel">
-      <article class="work-card">
-        <div id="desk-eyebrow" style="font-size:10px;font-weight:750;text-transform:uppercase;color:var(--green);">PROJECT OVERVIEW</div>
-        <h3 id="work-title" style="margin:4px 0 8px;">A useful idea, built with the people who need it.</h3>
-        <p id="work-summary" style="margin:0 0 12px;color:var(--muted);">Kanicham is exploring a rugged safety companion for small-scale fishers.</p>
-        <div id="work-content"></div>
-      </article>
-      <aside class="ask-card">
-        <h3 id="ask-title" style="margin:0 0 6px;">Ask this desk</h3>
-        <form id="ask-form" style="display:flex;gap:6px;">
-          <input id="question" type="text" placeholder="Ask a project question..." style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;">
-          <button class="button primary" type="submit">Send</button>
-        </form>
-        <div id="answer" style="margin-top:10px;white-space:pre-wrap;font-size:12px;"></div>
-      </aside>
-    </section>
-  </main>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-const deskContent = {
-  home: { title: "Office overview", eyebrow: "PROJECT OVERVIEW", workTitle: "Kanicham HQ Overview", summary: "Hover any room for live status; click to open that AI workspace.", points: ["Split R&D (Product) and Weather Research.", "Detachable watch-style sub-trackers for boats.", "Simulated Test SOS workflow."] },
-  research: { title: "Weather Research", eyebrow: "WEATHER RESEARCH AI", workTitle: "Storm & Ocean Data Analysis", summary: "Compares existing marine distress & weather models and flags risks.", points: ["Cloud-front & wind-shear monitoring.", "Existing beacon merit/demerit comparisons.", "Local validation with fishers."] },
-  rnd: { title: "R&D Studio", eyebrow: "R&D PRODUCT AI", workTitle: "Product 1 & 2 Hardware Concepts", summary: "Rugged handheld, replaceable battery bay, and detachable sub-trackers.", points: ["4-side military grip & rope tie-off.", "Serviceable watertight screw battery.", "Deep-sea 4–6 sub-tracker sizing."] },
-  sales: { title: "Design & Partnerships", eyebrow: "DESIGN & PARTNERSHIPS", workTitle: "Visual Decks & Community Rollout", summary: "Clear, ADHD-friendly visual briefings for partners and cooperatives.", points: ["Public demo vs. internal command view.", "Affordability & maintenance partnerships.", "Training in local languages."] },
-  response: { title: "Response Hub", eyebrow: "MARITIME RESPONSE HUB", workTitle: "SOS Triage & SAR Coordination", summary: "Receives SOS beacons, coordinates drones/boats, and logs handoffs.", points: ["Device ID & last-known GPS.", "Operator acknowledgement flow.", "Government SAR escalation."] },
-  deployment: { title: "Coastal Rescue & Dock", eyebrow: "COASTAL RESCUE STATION", workTitle: "RNLI-Style Crew, Drones & Boats", summary: "Launch readiness, cold-water PPE checklists, and drone/boat dispatch.", points: ["Hovering drone recon.", "Non-capsizing rescue boat launch.", "Crew gear verification."] },
-  boss: { title: "Chief's Command", eyebrow: "CHIEF'S COMMAND AI", workTitle: "Unified Headquarters Oversight", summary: "Monitors all departments and live SOS beacons from one desk.", points: ["Cross-department status.", "Staged pilot roadmap.", "Risk & outage tracking."] }
-};
-let activeDesk = "home", demoAlertState = "idle";
-function renderDesk(desk) {
-  const info = deskContent[desk]; if (!info) return; activeDesk = desk;
-  document.getElementById("breadcrumb").textContent = info.title;
-  document.getElementById("desk-eyebrow").textContent = info.eyebrow;
-  document.getElementById("work-title").textContent = info.workTitle;
-  document.getElementById("work-summary").textContent = info.summary;
-  document.getElementById("work-content").innerHTML = "<ul>" + info.points.map(p => "<li>" + p + "</li>").join("") + "</ul>";
-  document.querySelectorAll(".iso-zone").forEach(z => z.classList.toggle("selected", z.dataset.desk === desk));
-}
-document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-desk]");
-  if (el) renderDesk(el.dataset.desk);
-});
-document.getElementById("open-boss").addEventListener("click", () => renderDesk("boss"));
-document.getElementById("show-roadmap").addEventListener("click", () => {
-  const t = document.getElementById("toast"); t.textContent = "Stages: Listen → Research → Prototype → Field-test"; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2600);
-});
-document.getElementById("ask-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const q = document.getElementById("question").value.trim(); if (!q) return;
-  document.getElementById("answer").textContent = "[" + deskContent[activeDesk].title + " Demo] Noted: " + q;
-  document.getElementById("question").value = "";
-});
-function renderDemoAlert() {
-  const labels = { idle: "No live alerts", incoming: "Demo alert received", acknowledged: "Demo acknowledged", handoff: "Demo handoff complete" };
-  document.getElementById("alert-status").textContent = labels[demoAlertState];
-  document.getElementById("alert-device").textContent = demoAlertState === "idle" ? "—" : "KC-DEMO-01";
-  document.getElementById("alert-time").textContent = demoAlertState === "idle" ? "—" : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  document.getElementById("alert-position").textContent = demoAlertState === "idle" ? "No GPS feed" : "Demo marker (simulated)";
-  document.getElementById("alert-battery").textContent = demoAlertState === "idle" ? "—" : "Demo: 78%";
-  document.getElementById("acknowledge-demo").disabled = demoAlertState !== "incoming";
-  document.getElementById("handoff-demo").disabled = demoAlertState !== "acknowledged";
-  document.getElementById("reset-demo").hidden = demoAlertState === "idle";
-}
-document.getElementById("send-demo-sos").addEventListener("click", () => {
-  demoAlertState = "incoming"; renderDemoAlert();
-  const sosBtn = document.getElementById("hq-test-sos-btn");
-  if (sosBtn && !document.getElementById("hq-hero").classList.contains("sos-active")) sosBtn.click();
-});
-document.getElementById("acknowledge-demo").addEventListener("click", () => { demoAlertState = "acknowledged"; renderDemoAlert(); });
-document.getElementById("handoff-demo").addEventListener("click", () => { demoAlertState = "handoff"; renderDemoAlert(); });
-document.getElementById("reset-demo").addEventListener("click", () => {
-  demoAlertState = "idle"; renderDemoAlert();
-  const hero = document.getElementById("hq-hero"), sosBtn = document.getElementById("hq-test-sos-btn");
-  if (hero && hero.classList.contains("sos-active") && sosBtn) sosBtn.click();
-});
-document.getElementById("today-label").textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date());
-renderDesk("home");
-renderDemoAlert();
-
-/* =========================================================
-   [JS - PART 1] LIVE AGENT STATUS DATA FOR HOVER TOOLTIPS
-   Edit the status text here anytime to connect real AI feeds.
-   ========================================================= */
-const hqLiveStatus = {
-  boss: {
-    title: "01 • Chief's Command AI",
-    dot: "",
-    status: "Coordinating · Reviewing all department feeds & storm readiness."
-  },
-  rnd: {
-    title: "02A • R&D AI (Product)",
-    dot: "",
-    status: "Prototyping · Refining Product 1 handheld & detachable watch trackers."
-  },
-  research: {
-    title: "02B • Weather Research AI",
-    dot: "warn",
-    status: "Analyzing · Scanning cloud fronts, wind shear & swell telemetry."
-  },
-  sales: {
-    title: "03 • Design & Partnerships AI",
-    dot: "",
-    status: "Ready · Updating visual deck & community rollout plan."
-  },
-  response: {
-    title: "04 • Maritime Response Hub AI",
-    dot: "",
-    status: "Standby · Monitoring emergency queue & government SAR handoffs."
-  },
-  deployment: {
-    title: "05 • Coastal Rescue Station AI",
-    dot: "",
-    status: "Ready · Lifeboat, drone & crew gear checklist verified."
-  }
-};
-
-/* =========================================================
-   [JS - PART 2] HOVER TOOLTIP + DIM OTHER ROOMS
-   ========================================================= */
-const hqHero = document.getElementById("hq-hero");
-const hqFloor = document.getElementById("hq-floor");
-const hqSvg = document.getElementById("hq-svg");
-const hqTooltip = document.getElementById("hq-tooltip");
-const hqTtDot = document.getElementById("hq-tt-dot");
-const hqTtTitle = document.getElementById("hq-tt-title");
-const hqTtStatus = document.getElementById("hq-tt-status");
-
-if (hqSvg && hqTooltip) {
-  hqSvg.querySelectorAll(".iso-zone").forEach((zone) => {
-    zone.addEventListener("mouseenter", () => {
-      const desk = zone.dataset.desk;
-      const info = hqLiveStatus[desk];
+    function renderDesk(desk) {
+      const info = deskContent[desk];
       if (!info) return;
-      hqSvg.classList.add("has-hover");
-      hqTtTitle.textContent = info.title;
-      hqTtStatus.textContent = info.status;
-      hqTtDot.className = "hq-tt-dot" + (info.dot ? " " + info.dot : "");
-      hqTooltip.classList.add("visible");
-    });
-
-    zone.addEventListener("mousemove", (e) => {
-      const rect = hqFloor.getBoundingClientRect();
-      let x = e.clientX - rect.left + 14;
-      let y = e.clientY - rect.top - 10;
-      if (x + 250 > rect.width) x = e.clientX - rect.left - 250;
-      if (y + 90 > rect.height) y = rect.height - 96;
-      hqTooltip.style.left = Math.max(8, x) + "px";
-      hqTooltip.style.top = Math.max(8, y) + "px";
-    });
-
-    zone.addEventListener("mouseleave", () => {
-      hqSvg.classList.remove("has-hover");
-      hqTooltip.classList.remove("visible");
-    });
-  });
-}
-
-/* =========================================================
-   [JS - PART 3] TEST SOS BUTTON (BEACON + DRONE + BOAT)
-   ========================================================= */
-const hqTestSosBtn = document.getElementById("hq-test-sos-btn");
-if (hqTestSosBtn && hqHero) {
-  hqTestSosBtn.addEventListener("click", () => {
-    const active = hqHero.classList.toggle("sos-active");
-    hqTestSosBtn.classList.toggle("active", active);
-    hqTestSosBtn.textContent = active ? "✓ CLEAR TEST SOS" : "🚨 TEST SOS";
-    if (active) {
-      hqLiveStatus.response.dot = "alert";
-      hqLiveStatus.response.status = "ALERT · Test SOS beacon received — drone & boat launching!";
-      hqLiveStatus.boss.dot = "alert";
-      hqLiveStatus.boss.status = "ALERT · Monitoring live Test SOS from Chief's Command.";
-    } else {
-      hqLiveStatus.response.dot = "";
-      hqLiveStatus.response.status = "Standby · Monitoring emergency queue & government SAR handoffs.";
-      hqLiveStatus.boss.dot = "";
-      hqLiveStatus.boss.status = "Coordinating · Reviewing all department feeds & storm readiness.";
+      activeDesk = desk;
+      document.getElementById("breadcrumb").textContent = info.title;
+      document.getElementById("page-title").textContent = info.pageTitle;
+      document.getElementById("page-intro").textContent = info.intro;
+      document.getElementById("desk-eyebrow").textContent = info.eyebrow;
+      document.getElementById("work-title").textContent = info.workTitle;
+      document.getElementById("work-summary").textContent = info.summary;
+      document.getElementById("workspace-title").textContent = desk === "home" ? "From the Chief's office" : `Inside ${info.title}`;
+      document.getElementById("workspace-label").textContent = info.label;
+      document.getElementById("ask-title").textContent = desk === "home" ? "Ask the Chief" : `Ask ${info.title}`;
+      document.getElementById("ask-hint").textContent = desk === "research"
+        ? "Try “What research should we do first?”"
+        : desk === "rnd" ? "Try “What should the first prototype test?”"
+        : desk === "sales" ? "Try “How could we reach fishing communities?”"
+        : desk === "website" ? "Try “What should the demo show?”"
+        : desk === "response" ? "Try “What happens after an SOS is received?”"
+        : desk === "deployment" ? "Try “What support is needed after a sale?”"
+        : "Try “What should happen next?”";
+      document.getElementById("question").placeholder = `Ask ${desk === "home" ? "the Chief" : info.title}…`;
+      document.getElementById("work-content").innerHTML =
+        `<ul class="work-list">${info.points.map(point => `<li><span class="list-mark">✓</span><span>${escapeHtml(point)}</span></li>`).join("")}</ul>` +
+        `<div class="callout">${escapeHtml(info.callout)}</div>` +
+        `<div class="roadmap" aria-label="Project stages"><span class="roadmap-step">Listen</span><span class="roadmap-arrow">→</span><span class="roadmap-step">Research</span><span class="roadmap-arrow">→</span><span class="roadmap-step">Prototype</span><span class="roadmap-arrow">→</span><span class="roadmap-step">Field-test</span></div>`;
+      navItems.forEach(button => {
+        if (button.classList.contains("nav-item")) {
+          if (button.dataset.desk === desk) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        }
+        if (button.classList.contains("iso-zone")) {
+          button.classList.toggle("selected", button.dataset.desk === desk);
+          if (button.dataset.desk === desk) button.setAttribute("aria-pressed", "true");
+          else button.setAttribute("aria-pressed", "false");
+        }
+        if (button.classList.contains("mini-desk")) button.classList.toggle("selected", button.dataset.desk === desk);
+      });
+      answerBox.textContent = "";
+      if (window.innerWidth < 700 && desk !== "home") document.querySelector(".page-head").scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  });
-}
-</script>
+
+    function setModelPlaceholder(text) {
+      modelSelect.replaceChildren(new Option(text, ""));
+      modelSelect.disabled = true;
+    }
+
+    async function readApiError(response) {
+      if (response.status === 401) {
+        window.location.replace("/");
+        return "Your sign-in expired. Sign in again.";
+      }
+      try {
+        const payload = await response.json();
+        if (typeof payload.error === "string") return payload.error;
+      } catch {
+        return `Local AI returned HTTP ${response.status}.`;
+      }
+      return `Local AI returned HTTP ${response.status}.`;
+    }
+
+    async function initializeLocalAi() {
+      if (document.querySelector('meta[name="kanicham-local-ai"]')?.content !== "local") {
+        localAiState = "demo";
+        aiModeBadge.textContent = "Demo replies · static preview";
+        setModelPlaceholder("Run the local server for live AI");
+        return;
+      }
+
+      try {
+        const statusResponse = await fetch("/api/status", { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (statusResponse.status === 401) {
+          window.location.replace("/");
+          return;
+        }
+        if (!statusResponse.ok) throw new Error(await readApiError(statusResponse));
+        const status = await statusResponse.json();
+        logoutButton.hidden = status.accessRequired !== true || status.authenticated !== true;
+        if (status.configured !== true) {
+          localAiState = "unconfigured";
+          localAiError = "Live AI needs FREELLMAPI_API_KEY in the server environment.";
+          aiModeBadge.textContent = "FreeLLMAPI · key needed";
+          aiModeBadge.classList.add("error");
+          setModelPlaceholder("Set the server API key");
+          return;
+        }
+
+        const modelsResponse = await fetch("/api/models", { headers: { Accept: "application/json" }, cache: "no-store" });
+        if (!modelsResponse.ok) throw new Error(await readApiError(modelsResponse));
+        const payload = await modelsResponse.json();
+        if (!Array.isArray(payload.models) || payload.models.length === 0) {
+          throw new Error("FreeLLMAPI returned no models. Check its Keys page and model catalog.");
+        }
+
+        modelSelect.replaceChildren(...payload.models.map(model => new Option(model.name, model.id)));
+        modelSelect.disabled = false;
+        localAiState = "ready";
+        aiModeBadge.textContent = "Live AI · FreeLLMAPI";
+        aiModeBadge.classList.add("live");
+      } catch (error) {
+        localAiState = "error";
+        localAiError = error.message || "Could not check the local AI service.";
+        aiModeBadge.textContent = "AI service unavailable";
+        aiModeBadge.classList.add("error");
+        setModelPlaceholder("FreeLLMAPI unavailable");
+      }
+    }
+
+    const localAiReady = initializeLocalAi();
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch("/api/logout", { method: "POST", headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(await readApiError(response));
+        window.location.replace("/");
+      } catch (error) {
+        answerBox.textContent = `Sign out failed: ${error.message || "Try again."}`;
+        logoutButton.disabled = false;
+      }
+    });
+
+    const sampleReplies = {
+      research: "A sensible first pass is to review documented local safety needs, compare existing distress and communication products, and interview fishers and rescue partners. This demo has no verified studies or source list yet, so findings need citations and local validation.",
+      rnd: "Begin with a paper or clickable prototype for the display and guarded SOS interaction. Test clarity and accidental presses with users before selecting hardware. This demo cannot verify engineering, weather, location, or rescue performance.",
+      sales: "Start with conversations—not a price guess. Ask cooperatives, fishers, and safety organizations who would use, buy, maintain, and support the device. Any pilot, costs, and distribution plan need local validation.",
+      website: "Show the need, concept device, example alert flow, project stage, and what is not built yet. Label illustrations as demos, publish research with sources, and offer a privacy-conscious way for communities to give feedback.",
+      response: "A future operator would need to receive and acknowledge the alert, verify available details, and follow a local escalation agreement. The demo signal is fictional and not transmitted to any office or rescue service.",
+      deployment: "Before launch, define who distributes and repairs devices, trains users, monitors alerts, handles outages and false alarms, and protects location data. No such service exists in this prototype.",
+      boss: "The next stage is discovery: talk with a target fishing community and local rescue partners. Then verify research and connectivity assumptions, define a testable prototype, and agree on safety responsibilities before any field pilot."
+    };
+
+    async function answerQuestion(question) {
+      const cleanQuestion = question.trim();
+      if (!cleanQuestion) return;
+      await localAiReady;
+      const desk = activeDesk;
+      if (localAiState === "demo") {
+        const key = desk === "home" ? "boss" : desk;
+        const reply = sampleReplies[key] || sampleReplies.boss;
+        answerBox.innerHTML = `<strong>Illustrative demo response</strong><br>${escapeHtml(reply)}<br><br><span style="color:#7b887e">Your question was not saved or sent to a service.</span>`;
+        return;
+      }
+      if (localAiState !== "ready") {
+        answerBox.textContent = localAiError || "Live AI is not ready. Check the local Kanicham server.";
+        return;
+      }
+
+      const priorMessages = deskConversations.get(desk) ?? [];
+      const messages = [...priorMessages, { role: "user", content: cleanQuestion }].slice(-12);
+      answerBox.textContent = "Asking your local FreeLLMAPI…";
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ desk, model: modelSelect.value, messages })
+        });
+        if (!response.ok) throw new Error(await readApiError(response));
+        const payload = await response.json();
+        if (typeof payload.reply !== "string" || payload.reply.trim().length === 0) {
+          throw new Error("The AI service returned an empty reply.");
+        }
+        deskConversations.set(desk, [...messages, { role: "assistant", content: payload.reply }].slice(-12));
+        if (activeDesk === desk) answerBox.textContent = `Live AI · FreeLLMAPI\n\n${payload.reply}`;
+      } catch (error) {
+        if (activeDesk === desk) answerBox.textContent = `Live AI request failed: ${error.message || "Check FreeLLMAPI and try again."}`;
+      }
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-desk]");
+      if (button) renderDesk(button.dataset.desk);
+    });
+    document.addEventListener("keydown", event => {
+      const room = event.target.closest(".iso-zone");
+      if (room && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        renderDesk(room.dataset.desk);
+      }
+    });
+    document.getElementById("ask-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const input = document.getElementById("question");
+      const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+      const question = input.value;
+      input.value = "";
+      submitButton.disabled = true;
+      try {
+        await answerQuestion(question);
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+    document.getElementById("open-boss").addEventListener("click", () => renderDesk("boss"));
+    let demoAlertState = "idle";
+    const alertStatus = document.getElementById("alert-status");
+    const acknowledgeButton = document.getElementById("acknowledge-demo");
+    const handoffButton = document.getElementById("handoff-demo");
+    const resetButton = document.getElementById("reset-demo");
+    function renderDemoAlert() {
+      const stateLabels = {
+        idle: "No live alerts",
+        incoming: "Demo alert received",
+        acknowledged: "Demo acknowledged",
+        handoff: "Demo handoff complete"
+      };
+      alertStatus.textContent = stateLabels[demoAlertState];
+      alertStatus.className = `alert-status${demoAlertState === "idle" ? "" : ` ${demoAlertState}`}`;
+      document.getElementById("alert-device").textContent = demoAlertState === "idle" ? "—" : "KC-DEMO-01";
+      document.getElementById("alert-time").textContent = demoAlertState === "idle" ? "—" : new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date());
+      document.getElementById("alert-position").textContent = demoAlertState === "idle" ? "No GPS feed" : "Demo only — no GPS fix";
+      document.getElementById("alert-battery").textContent = demoAlertState === "idle" ? "—" : "Demo: 78%";
+      document.getElementById("alert-map").classList.toggle("has-alert", demoAlertState !== "idle");
+      document.getElementById("map-label").textContent = demoAlertState === "idle" ? "MAP · DEMO ONLY" : "SIMULATED MARKER";
+      acknowledgeButton.disabled = demoAlertState !== "incoming";
+      handoffButton.disabled = demoAlertState !== "acknowledged";
+      resetButton.hidden = demoAlertState === "idle";
+      const sendButton = document.getElementById("send-demo-sos");
+      sendButton.disabled = demoAlertState !== "idle";
+      sendButton.textContent = demoAlertState === "idle" ? "Send demo SOS" : "Demo SOS sent";
+    }
+    document.getElementById("send-demo-sos").addEventListener("click", () => {
+      demoAlertState = "incoming";
+      renderDemoAlert();
+      renderDesk("response");
+      document.getElementById("signal-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    acknowledgeButton.addEventListener("click", () => {
+      if (demoAlertState !== "incoming") return;
+      demoAlertState = "acknowledged";
+      renderDemoAlert();
+    });
+    handoffButton.addEventListener("click", () => {
+      if (demoAlertState !== "acknowledged") return;
+      demoAlertState = "handoff";
+      renderDemoAlert();
+    });
+    resetButton.addEventListener("click", () => {
+      demoAlertState = "idle";
+      renderDemoAlert();
+    });
+    document.getElementById("show-roadmap").addEventListener("click", () => {
+      document.querySelector(".work-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+      const toast = document.getElementById("toast");
+      toast.textContent = "Suggested stages: listen → research → prototype → field-test.";
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2800);
+    });
+    document.getElementById("today-label").textContent = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date());
+    renderDesk("home");
+    renderDemoAlert();
+  </script>
 </body>
 </html>
