@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102522">
-  <meta name="description" content="Kanicham — a visual R&D office exploring practical safety tools for small-scale fishers.">
+  <meta name="description" content="Kanicham's ocean safety headquarters concept, connecting research, response planning, and a coastal rescue station.">
   <meta name="kanicham-local-ai" content="demo">
   <link rel="icon" href="data:,">
-  <title>Kanicham — Field Safety Studio</title>
+  <title>Kanicham — Ocean Safety Headquarters &amp; Rescue Station</title>
   <style>
     :root {
       color-scheme: light;
@@ -94,7 +94,7 @@
     .office-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
     .office-head h2 { margin: 0; font-size: 13px; letter-spacing: -.01em; }
     .office-head span { color: var(--muted); font-size: 11px; }
-    .office-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .75fr); gap: 14px; }
+    .office-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .floor { min-width: 0; overflow: hidden; border: 1px solid #dfe4d8; border-radius: 13px; background: linear-gradient(145deg, #f8f8f2, #f0f1eb); }
     .floor-label { padding: 14px 14px 0; color: #829287; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
     .office-map { display: block; width: 100%; height: auto; margin: -4px 0 0; overflow: hidden; }
@@ -103,45 +103,22 @@
     .platform-top { fill: var(--platform-top, #d9e9d8); stroke: var(--platform-stroke, rgba(255,255,255,.92)); stroke-width: var(--platform-stroke-width, 2); }
     .platform-left { fill: var(--platform-left, #b6cfb7); stroke: rgba(40,70,53,.12); stroke-width: 1; }
     .platform-right { fill: var(--platform-right, #a4c1a8); stroke: rgba(40,70,53,.12); stroke-width: 1; }
-    .iso-zone .room-name { fill: #243a31; font: 800 13px/1 system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; }
-    .iso-zone .room-sub { fill: #6b7d72; font: 600 9px/1 system-ui, sans-serif; text-anchor: middle; }
-    .desk-top { fill: #fffefa; stroke: #d7dfd7; stroke-width: 1; }
-    .desk-left { fill: #dfe8df; }
-    .desk-right { fill: #cbd9ce; }
-    .screen-face { fill: #294c3d; stroke: #fff; stroke-width: 1; }
-    .screen-glow { fill: #acd590; }
+    .iso-zone .room-name { fill: #17314b; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .04em; text-anchor: middle; }
+    .iso-zone .room-sub { fill: #526b7d; font: 600 8px/1 system-ui, sans-serif; text-anchor: middle; }
     .staff-head { fill: #e5ae82; stroke: #fff; stroke-width: 2; }
     .staff-body { fill: #547866; }
     .platform-shadow { fill: rgba(50,72,56,.12); }
-    .tone-research { --platform-top: #d9e9d8; --platform-left: #b6cfb7; --platform-right: #a4c1a8; }
-    .tone-rnd { --platform-top: #dce8f3; --platform-left: #b9cddd; --platform-right: #a7bfd4; }
-    .tone-sales { --platform-top: #faedce; --platform-left: #e7d29e; --platform-right: #d8c184; }
-    .tone-web { --platform-top: #f5e1e9; --platform-left: #dfc0d0; --platform-right: #d6afc3; }
-    .tone-chief { --platform-top: #ece5f8; --platform-left: #d2c4e7; --platform-right: #c0b0dc; }
-    .tone-response { --platform-top: #f5dfda; --platform-left: #e4bfb8; --platform-right: #d8aaa2; }
-    .tone-deployment { --platform-top: #d7eeeb; --platform-left: #b2d8d1; --platform-right: #9dc9c2; }
-    .iso-zone.selected { --platform-stroke: #1d5b47; --platform-stroke-width: 4; }
+    .tone-rnd { --platform-top: #d3eaf1; --platform-left: #b0d1dc; --platform-right: #9bc0ce; }
+    .tone-sales { --platform-top: #f7ebd8; --platform-left: #e5d0ad; --platform-right: #d7bf98; }
+    .tone-chief { --platform-top: #dce8f5; --platform-left: #b5cbe0; --platform-right: #a0bbd5; }
+    .tone-response { --platform-top: #d7e7f2; --platform-left: #b1cddd; --platform-right: #9abbd0; }
+    .tone-deployment { --platform-top: #f5dfd1; --platform-left: #e3c0aa; --platform-right: #d5aa8f; }
+    .iso-zone.selected { --platform-stroke: #ef5b25; --platform-stroke-width: 4; }
     .map-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; padding: 0 14px 14px; color: #718078; font-size: 9px; }
     .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #527a66; }
     .legend-dot.sos { background: #c04c3d; }
     .desk-icon { font-size: 18px; }
-    .office-side { display: flex; flex-direction: column; gap: 12px; }
-    .concept-device {
-      position: relative; flex: 1; min-height: 175px; display: grid; place-items: center; overflow: hidden;
-      border-radius: 13px; background: #19372e;
-    }
-    .concept-device:before, .concept-device:after { position: absolute; width: 190px; height: 190px; border: 1px solid rgba(205,239,183,.12); border-radius: 50%; content: ""; }
-    .concept-device:after { width: 130px; height: 130px; }
-    .device {
-      position: relative; z-index: 1; width: 95px; height: 150px; padding: 6px; border: 3px solid #34463e; border-radius: 17px;
-      background: #111a16; box-shadow: 0 12px 30px rgba(0,0,0,.32); transform: rotate(-8deg);
-    }
-    .device-screen { height: 100%; overflow: hidden; border-radius: 10px; background: linear-gradient(160deg, #a5ce8b 0 24%, #73a58a 24% 43%, #e9d8ae 43% 46%, #5d94a0 46% 100%); }
-    .device-top { display: flex; justify-content: space-between; padding: 8px 6px; color: #15362d; font-size: 7px; font-weight: 800; }
-    .device-pin { width: 8px; height: 8px; margin: 18px auto 0; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
-    .device-route { width: 42px; height: 24px; margin: 7px auto; border-top: 2px dashed white; border-right: 2px dashed white; transform: skew(-20deg) rotate(15deg); }
-    .device-caption { position: absolute; bottom: 11px; left: 13px; color: #c2d1c5; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
     .signal-section { margin: 20px 0 27px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); }
     .signal-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
     .signal-heading h2 { margin: 0 0 3px; font-size: 16px; }
@@ -184,12 +161,6 @@
     .response-actions button:disabled { opacity: .5; cursor: not-allowed; }
     .signal-footnote { margin: 10px 0 0; color: #84734f; font-size: 9px; }
     .deploy { background: #f1f5df; }
-    .snapshot { padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-    .snapshot-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; font-size: 11px; font-weight: 700; }
-    .snapshot-title span { color: var(--muted); font-size: 9px; font-weight: 500; }
-    .snapshot-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0; color: var(--muted); font-size: 10px; }
-    .snapshot-row strong { color: var(--ink); font-size: 10px; font-weight: 650; }
-    .snapshot-row .tag { padding: 2px 6px; border-radius: 99px; background: #f7eadb; color: #995e2e; font-size: 9px; }
     .desk-list { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin: 15px 0 27px; }
     .mini-desk {
       min-height: 101px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
@@ -237,7 +208,7 @@
       .shell { grid-template-columns: 205px minmax(0,1fr); }
       .sidebar { padding-inline: 13px; }
       main { padding-inline: 24px; }
-      .office-layout { grid-template-columns: minmax(0,1.1fr) minmax(220px,.8fr); }
+      .office-layout { grid-template-columns: minmax(0,1fr); }
       .desk-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .work-panel { grid-template-columns: minmax(0,1fr) 255px; }
     }
@@ -265,18 +236,14 @@
       .flow-arrow span:first-child { transform: rotate(90deg); }
       .floor { min-height: 0; padding: 0; }
       .floor-label { padding: 12px 12px 0; }
-      .office-side { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1fr); }
-      .concept-device { min-height: 160px; }
-      .snapshot { padding: 11px; }
+      .office-map { min-width: 720px; }
+      .floor { overflow-x: auto; }
       .desk-list { gap: 8px; margin-bottom: 22px; }
       .mini-desk { min-height: 91px; padding: 10px; }
       .work-panel { grid-template-columns: 1fr; }
       .work-card { padding: 16px; }
     }
     @media (max-width: 390px) {
-      .office-side { grid-template-columns: 1fr; }
-      .concept-device { min-height: 130px; }
-      .device { transform: scale(.82) rotate(-8deg); }
       .head-actions .button { flex: 1; padding-inline: 7px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -319,8 +286,8 @@
       <section class="page-head">
         <div>
           <div class="eyebrow">A safer day on the water starts here</div>
-          <h1 id="page-title">Welcome to the studio.</h1>
-          <p class="intro" id="page-intro">A small virtual office for shaping a tough, affordable safety companion for everyday fishers. Choose a desk to explore the work.</p>
+          <h1 id="page-title">Welcome to Kanicham HQ.</h1>
+          <p class="intro" id="page-intro">Explore the connected headquarters concept, from command and ocean research to the coastal rescue dock. Choose a room to explore the team's work.</p>
         </div>
         <div class="head-actions">
           <button class="button" id="show-roadmap">View project stages</button>
@@ -328,121 +295,115 @@
         </div>
       </section>
 
-      <section class="office-wrap" aria-label="Visual office overview">
-        <div class="office-head"><h2>Kanicham workshop</h2><span>Choose a desk to enter that team's workspace</span></div>
+      <section class="office-wrap" aria-label="Kanicham ocean safety headquarters concept">
+        <div class="office-head"><h2>KANICHAM — Ocean Safety Headquarters &amp; Rescue Station</h2><span>Concept illustration · select a room to explore</span></div>
         <div class="office-layout">
           <div class="floor">
-            <div class="floor-label">Studio floor plan · concept stage</div>
-            <svg class="office-map" viewBox="0 0 1000 650" role="group" aria-labelledby="office-map-title office-map-description">
-              <title id="office-map-title">Kanicham's interactive isometric office</title>
-              <desc id="office-map-description">A small coastal-safety studio with seven raised team workspaces. Select a workspace to open its desk.</desc>
+            <div class="floor-label">Command → research → response → coastal rescue · swipe horizontally on small screens</div>
+            <svg class="office-map" viewBox="0 0 1200 650" role="group" aria-labelledby="office-map-title office-map-description">
+              <title id="office-map-title">Kanicham ocean safety headquarters and rescue station</title>
+              <desc id="office-map-description">An interactive isometric concept showing five connected work areas from the Chief's office to a coastal rescue dock. All rescue activity is simulated.</desc>
               <defs>
-                <clipPath id="office-floor-clip"><polygon points="500,25 970,300 500,575 30,300"/></clipPath>
-                <g id="office-platform">
-                  <polygon class="platform-shadow" points="0,-53 100,0 0,53 -100,0" transform="translate(0 14)"/>
-                  <polygon class="platform-left" points="-100,0 0,53 0,70 -100,17"/>
-                  <polygon class="platform-right" points="0,53 100,0 100,17 0,70"/>
-                  <polygon class="platform-top" points="-100,0 0,-53 100,0 0,53"/>
-                </g>
-                <g id="office-workstation">
-                  <polygon class="desk-left" points="-34,-10 0,9 0,24 -34,5"/>
-                  <polygon class="desk-right" points="0,9 34,-10 34,5 0,24"/>
-                  <polygon class="desk-top" points="-34,-10 0,-29 34,-10 0,9"/>
-                  <polygon class="screen-face" points="-12,-34 10,-47 10,-21 -12,-8"/>
-                  <polygon class="screen-glow" points="-8,-32 6,-40 6,-25 -8,-17"/>
-                  <circle class="staff-head" cx="52" cy="-23" r="8"/>
-                  <path class="staff-body" d="M40 -10 Q52 -20 64 -10 L67 4 L37 4 Z"/>
-                  <circle cx="-57" cy="-20" r="3" fill="#e99a57"/>
-                  <circle cx="-48" cy="-26" r="3" fill="#63a58c"/>
-                  <circle cx="-39" cy="-20" r="3" fill="#7484bd"/>
-                </g>
-                <linearGradient id="chief-glass" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
-                  <stop offset="1" stop-color="#c5b6e3" stop-opacity=".74"/>
+                <linearGradient id="hq-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e7f2fb"/>
+                  <stop offset="1" stop-color="#c8e3f2"/>
                 </linearGradient>
+                <linearGradient id="hq-sea" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#7dc5dd"/>
+                  <stop offset="1" stop-color="#287c9e"/>
+                </linearGradient>
+                <g id="hq-platform">
+                  <polygon class="platform-shadow" points="-78,0 0,-45 78,0 0,45" transform="translate(0 13)"/>
+                  <polygon class="platform-left" points="-78,0 0,45 0,61 -78,16"/>
+                  <polygon class="platform-right" points="0,45 78,0 78,16 0,61"/>
+                  <polygon class="platform-top" points="-78,0 0,-45 78,0 0,45"/>
+                  <path d="M-45 0 0 26 45 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+                  <rect x="-23" y="-8" width="28" height="18" rx="2" fill="#fff" stroke="#9bb6c5" transform="skewY(-27)"/>
+                  <rect x="-18" y="-6" width="18" height="10" rx="1" fill="#4a8ba9" transform="skewY(-27)"/>
+                  <circle class="staff-head" cx="38" cy="-2" r="5"/>
+                  <path class="staff-body" d="M33 5h10l4 14H29z"/>
+                </g>
               </defs>
-              <polygon points="30,300 500,575 500,597 30,322" fill="#d1d8ce"/>
-              <polygon points="500,575 970,300 970,322 500,597" fill="#bdc9bf"/>
-              <polygon points="500,25 970,300 500,575 30,300" fill="#eef2eb" stroke="#d7dfd6" stroke-width="2"/>
-              <g clip-path="url(#office-floor-clip)" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2">
-                <path d="M40 0 510 650M140 0 610 650M240 0 710 650M340 0 810 650M440 0 910 650M540 0 1010 650M640 0 1110 650"/>
-                <path d="M40 650 510 0M140 650 610 0M240 650 710 0M340 650 810 0M440 650 910 0M540 650 1010 0M640 650 1110 0"/>
+              <rect width="1200" height="650" fill="url(#hq-sky)"/>
+              <path d="M760 150 1200 235v415H650l90-160z" fill="url(#hq-sea)"/>
+              <path d="M0 245 535 128l285 173-548 306L0 466z" fill="#a8c28c"/>
+              <path d="m0 424 272 154 547-306 52 30-579 326L0 492z" fill="#d8c69f"/>
+              <path d="m75 225 570-127 287 168-570 319L75 416z" fill="#d7e3e8" stroke="#fff" stroke-width="4"/>
+              <path d="m112 238 530-118 248 145-530 295-248-144z" fill="#eaf1f2" stroke="#9fb4bd" stroke-width="2"/>
+              <path d="m145 248 210-47 83 48-210 118z" fill="#bfd4dc" stroke="#fff" stroke-width="3"/>
+              <path d="m355 201 213-48 83 49-213 118z" fill="#c6dce5" stroke="#fff" stroke-width="3"/>
+              <path d="m568 153 212 49 83 48-212-49z" fill="#c7dce5" stroke="#fff" stroke-width="3"/>
+              <path d="M860 360 1035 457v18l-175-97z" fill="#9f7959"/>
+              <path d="m1035 457 120-69v18l-120 69z" fill="#806044"/>
+              <path d="m860 360 120-69 175 97-120 69z" fill="#c79b6a" stroke="#fff" stroke-width="3"/>
+              <g fill="#8d6949" stroke="#f1d8b7" stroke-width="3">
+                <path d="m900 377 12-7v56l-12 7z"/><path d="m960 410 12-7v56l-12 7z"/>
+                <path d="m1024 375 12-7v56l-12 7z"/><path d="m1080 406 12-7v56l-12 7z"/>
               </g>
-              <g opacity=".82" aria-hidden="true">
-                <ellipse cx="145" cy="301" rx="26" ry="9" fill="#d5e6d5"/>
-                <path d="M145 297v-21m0 9-9-8m9 13 10-10" stroke="#6b9875" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="136" cy="277" r="7" fill="#91bd93"/><circle cx="153" cy="279" r="8" fill="#a3cda3"/>
-                <ellipse cx="854" cy="301" rx="26" ry="9" fill="#d5e6d5"/>
-                <path d="M854 297v-21m0 9-9-8m9 13 10-10" stroke="#6b9875" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="845" cy="277" r="7" fill="#91bd93"/><circle cx="862" cy="279" r="8" fill="#a3cda3"/>
+              <g aria-hidden="true" fill="none" stroke="#57b9d8" stroke-width="2" stroke-dasharray="6 6" opacity=".8">
+                <path d="M118 106 207 191"/><path d="M118 106 367 257"/>
+              </g>
+              <g aria-hidden="true" transform="translate(118 92)" stroke="#456b7d" stroke-width="2">
+                <ellipse cx="0" cy="0" rx="17" ry="7" fill="#d7e4ea"/>
+                <path d="M-22 0h44M0-15v30M-11-8l22 16M11-8-11 8" fill="none"/>
+                <circle cx="0" cy="0" r="5" fill="#829eac"/>
+              </g>
+              <g aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" opacity=".72">
+                <path d="M850 554q24-13 48 0t48 0"/><path d="M943 590q24-13 48 0t48 0"/>
+              </g>
+              <g aria-hidden="true" transform="translate(1080 510)">
+                <path d="m-42 12 67 0-14 17h-38z" fill="#ef783b" stroke="#7b4e38" stroke-width="3"/>
+                <path d="m-11 12 11-20 19 20z" fill="#fff1d2" stroke="#7b4e38" stroke-width="2"/>
+                <path d="M-29 34h54" stroke="#fff" stroke-width="3"/>
               </g>
 
-              <g class="iso-zone tone-rnd" data-desk="rnd" role="button" tabindex="0" aria-label="Open R and D studio" aria-pressed="false" transform="translate(500 125)">
-                <title>R&amp;D studio — device concepts and tests</title>
-                <use href="#office-platform"/><use href="#office-workstation"/>
-                <rect x="-45" y="-72" width="90" height="17" rx="8.5" fill="#fff" stroke="#d7e2ee"/>
-                <circle cx="-33" cy="-63.5" r="3" fill="#5792c5"/><text class="room-sub" x="7" y="-60">R&amp;D TEAM</text>
-                <text class="room-name" x="0" y="71">R&amp;D STUDIO</text><text class="room-sub" x="0" y="85">DEVICE · TESTING</text>
+              <path d="M180 190 370 255 560 320 750 385 940 450" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round" opacity=".75"/>
+              <path d="M180 190 370 255 560 320 750 385 940 450" fill="none" stroke="#8fa9b3" stroke-width="2" stroke-dasharray="7 7"/>
+
+              <g class="iso-zone tone-chief" data-desk="boss" role="button" tabindex="0" aria-label="Open Chief's command office" aria-pressed="false" transform="translate(180 190)">
+                <title>01 — Chief's Command</title><use href="#hq-platform"/>
+                <path d="M-42-21v-29h84v29M-42-21l42 24 42-24" fill="#d8e8f4" fill-opacity=".72" stroke="#6e91a7" stroke-width="2"/>
+                <path d="M-30-19v-24m24 37v-32m24 19v-25" stroke="#fff" stroke-width="3"/>
+                <circle cx="0" cy="-18" r="8" fill="#ef5b25"/><circle cx="0" cy="-18" r="15" fill="none" stroke="#ef5b25" stroke-opacity=".45" stroke-width="2"/>
+                <text class="room-name" x="0" y="77">01 · CHIEF'S COMMAND</text>
+                <text class="room-sub" x="0" y="90">PROJECT OVERVIEW</text>
               </g>
-              <g class="iso-zone tone-research" data-desk="research" role="button" tabindex="0" aria-label="Open research room" aria-pressed="false" transform="translate(250 220)">
-                <title>Research room — studies, similar products, and gaps</title>
-                <use href="#office-platform"/><use href="#office-workstation"/>
-                <rect x="-45" y="-72" width="90" height="17" rx="8.5" fill="#fff" stroke="#d8e6d8"/>
-                <circle cx="-33" cy="-63.5" r="3" fill="#57936b"/><text class="room-sub" x="7" y="-60">RESEARCH TEAM</text>
-                <text class="room-name" x="0" y="71">RESEARCH</text><text class="room-sub" x="0" y="85">STUDIES · PRODUCT GAPS</text>
+              <g class="iso-zone tone-rnd" data-desk="rnd" role="button" tabindex="0" aria-label="Open research and development studio" aria-pressed="false" transform="translate(370 255)">
+                <title>02 — R&amp;D and Ocean Research</title><use href="#hq-platform"/>
+                <rect x="-34" y="-34" width="20" height="28" rx="5" fill="#f3bd38" stroke="#9a7123" stroke-width="2" transform="rotate(-18 -24 -20)"/>
+                <rect x="-30" y="-30" width="11" height="17" rx="2" fill="#243d55" transform="rotate(-18 -24 -20)"/>
+                <circle cx="27" cy="-26" r="14" fill="none" stroke="#4f91ad" stroke-width="3"/>
+                <path d="M27-26q12-12 16 0t-16 0" fill="none" stroke="#4f91ad" stroke-width="2"/>
+                <text class="room-name" x="0" y="77">02 · R&amp;D + OCEAN</text>
+                <text class="room-sub" x="0" y="90">RESEARCH · DEVICE CONCEPTS</text>
               </g>
-              <g class="iso-zone tone-sales" data-desk="sales" role="button" tabindex="0" aria-label="Open market and sales desk" aria-pressed="false" transform="translate(750 220)">
-                <title>Market and sales — community partners and launch planning</title>
-                <use href="#office-platform"/><use href="#office-workstation"/>
-                <rect x="-45" y="-72" width="90" height="17" rx="8.5" fill="#fff" stroke="#eadcb9"/>
-                <circle cx="-33" cy="-63.5" r="3" fill="#d19b35"/><text class="room-sub" x="7" y="-60">MARKET TEAM</text>
-                <text class="room-name" x="0" y="71">MARKET &amp; SALES</text><text class="room-sub" x="0" y="85">COMMUNITY · PARTNERS</text>
+              <g class="iso-zone tone-sales" data-desk="sales" role="button" tabindex="0" aria-label="Open design and partnerships desk" aria-pressed="false" transform="translate(560 320)">
+                <title>03 — Design and Partnerships</title><use href="#hq-platform"/>
+                <rect x="-34" y="-29" width="68" height="37" rx="3" fill="#fff" stroke="#8da9b7" stroke-width="2" transform="skewY(-27)"/>
+                <path d="M-20-17h24m-24 8h42m-42 8h31" stroke="#5d9bb8" stroke-width="3" transform="skewY(-27)"/>
+                <circle cx="39" cy="-15" r="5" fill="#e89a57"/><circle cx="28" cy="-9" r="5" fill="#527a66"/>
+                <text class="room-name" x="0" y="77">03 · DESIGN + PARTNERS</text>
+                <text class="room-sub" x="0" y="90">COMMUNITY · OUTREACH</text>
               </g>
-              <g class="iso-zone tone-chief" data-desk="boss" role="button" tabindex="0" aria-label="Open the Chief desk" aria-pressed="false" transform="translate(500 300)">
-                <title>Chief desk — progress, decisions, and overall plan</title>
-                <use href="#office-platform"/>
-                <polygon points="-48,-10 0,17 48,-10 48,5 0,32 -48,5" fill="#b9a9d8"/>
-                <polygon points="-48,-10 0,-37 48,-10 0,17" fill="#fff" stroke="#d8d0e8"/>
-                <polygon points="-32,-16 0,-35 32,-16 32,14 0,33 -32,14" fill="url(#chief-glass)" stroke="#bcaed6" stroke-width="2"/>
-                <path d="M0 -34v66m-32-48 32 19 32-19M-32 14 0-5l32 19" fill="none" stroke="#fff" stroke-width="2"/>
-                <rect x="-24" y="-13" width="48" height="16" rx="8" fill="#273c34"/><text x="0" y="-2" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">CHIEF</text>
-                <text class="room-name" x="0" y="82">CHIEF'S OFFICE</text><text class="room-sub" x="0" y="96">WHOLE-PROJECT VIEW</text>
+              <g class="iso-zone tone-response" data-desk="response" role="button" tabindex="0" aria-label="Open maritime response hub" aria-pressed="false" transform="translate(750 385)">
+                <title>04 — Maritime Response Hub</title><use href="#hq-platform"/>
+                <rect x="-47" y="-46" width="94" height="42" rx="4" fill="#18334d" stroke="#fff" stroke-width="3" transform="skewY(-27)"/>
+                <path d="M-33-26h63m-63 9h52m-52 9h36" stroke="#56bbdd" stroke-width="3" transform="skewY(-27)"/>
+                <circle cx="27" cy="-35" r="6" fill="#ef5b25"/>
+                <text class="room-name" x="0" y="77">04 · RESPONSE HUB</text>
+                <text class="room-sub" x="0" y="90">DEMO ALERTS · SAR FLOW</text>
               </g>
-              <g class="iso-zone tone-web" data-desk="website" role="button" tabindex="0" aria-label="Open website and demo lab" aria-pressed="false" transform="translate(250 365)">
-                <title>Website and demo lab — product story and prototype</title>
-                <use href="#office-platform"/><use href="#office-workstation"/>
-                <rect x="-45" y="-72" width="90" height="17" rx="8.5" fill="#fff" stroke="#ead7e0"/>
-                <circle cx="-33" cy="-63.5" r="3" fill="#cb718c"/><text class="room-sub" x="7" y="-60">DESIGN TEAM</text>
-                <text class="room-name" x="0" y="71">WEB &amp; DEMO</text><text class="room-sub" x="0" y="85">STORY · PROTOTYPE</text>
-              </g>
-              <g class="iso-zone tone-response" data-desk="response" role="button" tabindex="0" aria-label="Open search and rescue response hub" aria-pressed="false" transform="translate(750 365)">
-                <title>Response hub — simulated shore-side alert operations</title>
-                <use href="#office-platform"/><use href="#office-workstation"/>
-                <rect x="-45" y="-72" width="90" height="17" rx="8.5" fill="#fff" stroke="#ebd5d0"/>
-                <circle cx="-33" cy="-63.5" r="3" fill="#c75b4b"/><text class="room-sub" x="7" y="-60">SHORE OPS · DEMO</text>
-                <text class="room-name" x="0" y="71">RESPONSE HUB</text><text class="room-sub" x="0" y="85">SOS QUEUE · SAR HANDOFF</text>
-              </g>
-              <g class="iso-zone tone-deployment" data-desk="deployment" role="button" tabindex="0" aria-label="Open deployment and support desk" aria-pressed="false" transform="translate(500 465)">
-                <title>Deployment and support — training, upkeep, and device service</title>
-                <use href="#office-platform"/><use href="#office-workstation"/>
-                <rect x="-45" y="-72" width="90" height="17" rx="8.5" fill="#fff" stroke="#d2e7e2"/>
-                <circle cx="-33" cy="-63.5" r="3" fill="#3e9b91"/><text class="room-sub" x="7" y="-60">FIELD TEAM</text>
-                <text class="room-name" x="0" y="71">DEPLOY &amp; SUPPORT</text><text class="room-sub" x="0" y="85">TRAINING · REPAIRS</text>
+              <g class="iso-zone tone-deployment" data-desk="deployment" role="button" tabindex="0" aria-label="Open coastal rescue station and dock" aria-pressed="false" transform="translate(940 450)">
+                <title>05 — Coastal Rescue Station and Dock</title><use href="#hq-platform"/>
+                <path d="M-32-14v-35h64v35" fill="#f8faf8" stroke="#6b8795" stroke-width="2"/>
+                <path d="M-20-14v-24h40v24" fill="#c4dce6" stroke="#6b8795" stroke-width="2"/>
+                <path d="M-6-38v-14h12v14" fill="#ef5b25" stroke="#fff" stroke-width="2"/>
+                <path d="M-33-2h66" stroke="#fff" stroke-width="3"/>
+                <text class="room-name" x="0" y="77">05 · COASTAL RESCUE</text>
+                <text class="room-sub" x="0" y="90">STATION · DOCK CONCEPT</text>
               </g>
             </svg>
-            <div class="map-legend"><span><i class="legend-dot"></i>Clickable Kanicham workspaces</span><span><i class="legend-dot sos"></i>SOS visuals are simulations</span></div>
-          </div>
-          <div class="office-side">
-            <div class="concept-device" role="img" aria-label="Illustration of a rugged handheld fisher safety device">
-              <div class="device"><div class="device-screen"><div class="device-top"><span>KANICHAM</span><span>●</span></div><div class="device-pin"></div><div class="device-route"></div></div></div>
-              <div class="device-caption">Handheld concept · not a real navigation device</div>
-            </div>
-            <div class="snapshot">
-              <div class="snapshot-title">Project snapshot <span>Initial concept</span></div>
-              <div class="snapshot-row"><span>Who it serves</span><strong>Small-scale fishers</strong></div>
-              <div class="snapshot-row"><span>Primary need</span><strong>Practical safety</strong></div>
-              <div class="snapshot-row"><span>Connectivity</span><span class="tag">To be researched</span></div>
-            </div>
+            <div class="map-legend"><span><i class="legend-dot"></i>Choose a room to open its workspace</span><span><i class="legend-dot sos"></i>Rescue activity is a local simulation</span></div>
           </div>
         </div>
       </section>
@@ -528,8 +489,8 @@
     const deskContent = {
       home: {
         title: "Office overview",
-        pageTitle: "Welcome to the studio.",
-        intro: "A small virtual office for shaping a tough, affordable safety companion for everyday fishers. Choose a desk to explore the work.",
+        pageTitle: "Welcome to Kanicham HQ.",
+        intro: "Explore the connected headquarters concept, from command and ocean research to the coastal rescue dock. Choose a room to explore the team's work.",
         eyebrow: "PROJECT OVERVIEW",
         workTitle: "A useful idea, built with the people who need it.",
         summary: "Kanicham is exploring a rugged, easy-to-use safety companion for small-scale fishers—designed around real needs, real constraints, and local input.",
